@@ -3,7 +3,7 @@ import '../../models/book.dart';
 import '../../services/book_service.dart';
 import '../detail/detail_buku_page.dart';
 
-// Halaman pencarian buku online menggunakan Google Books API.
+// Halaman pencarian buku online menggunakan Open Library API.
 class CariBukuOnlinePage extends StatefulWidget {
   final String keywordAwal;
 
@@ -106,7 +106,7 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
     if (hasilCari == null) {
       return pesan(
         Icons.travel_explore,
-        'Cari buku dari Google Books',
+        'Cari buku dari Open Library',
       );
     }
 

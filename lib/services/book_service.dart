@@ -2,15 +2,20 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/book.dart';
 
-// Mengambil data buku dari Google Books API.
+// Mengambil data buku dari Open Library API (gratis, tanpa API key).
 // Sumber pola: PPT Pertemuan 11 - Networking (slide 16 Service, slide 20 Error Handling).
 class BookService {
   Future<List<Book>> cariBuku(String keyword) async {
     // Uri.https otomatis meng-encode spasi dan karakter khusus pada keyword
     final url = Uri.https(
-      'www.googleapis.com',
-      '/books/v1/volumes',
-      {'q': keyword, 'maxResults': '20'},
+      'openlibrary.org',
+      '/search.json',
+      {
+        'q': keyword,
+        'limit': '20',
+        // Hanya meminta data yang dipakai agar response lebih kecil
+        'fields': 'key,title,author_name,cover_i,first_sentence',
+      },
     );
 
     final http.Response response;
@@ -25,8 +30,8 @@ class BookService {
     }
 
     final Map<String, dynamic> data = jsonDecode(response.body);
-    // Jika tidak ada hasil, API tidak mengirim key 'items'
-    final List<dynamic> items = data['items'] ?? [];
+    // Daftar buku ada di key 'docs'
+    final List<dynamic> items = data['docs'] ?? [];
 
     return items.map((item) => Book.fromJson(item)).toList();
   }

@@ -1,4 +1,4 @@
-// Model data buku dari Google Books API.
+// Model data buku dari Open Library API.
 // Sumber pola: PPT Pertemuan 11 - Networking (slide 14, Model dan fromJson).
 class Book {
   final String id;
@@ -16,21 +16,24 @@ class Book {
   });
 
   factory Book.fromJson(Map<String, dynamic> json) {
-    // Data utama buku ada di dalam key 'volumeInfo'
-    final Map<String, dynamic> info = json['volumeInfo'] ?? {};
-    final List<dynamic> daftarPenulis = info['authors'] ?? [];
-    final Map<String, dynamic> imageLinks = info['imageLinks'] ?? {};
+    final List<dynamic> daftarPenulis = json['author_name'] ?? [];
+    final List<dynamic> kalimatPertama = json['first_sentence'] ?? [];
+    final int? idCover = json['cover_i'];
 
     // Tidak semua buku punya cover, penulis, atau deskripsi, jadi diberi nilai default
     return Book(
-      id: json['id'] ?? '',
-      judul: info['title'] ?? 'Tanpa Judul',
+      id: json['key'] ?? '',
+      judul: json['title'] ?? 'Tanpa Judul',
       penulis: daftarPenulis.isEmpty
           ? 'Penulis tidak diketahui'
           : daftarPenulis.join(', '),
-      deskripsi: info['description'] ?? 'Deskripsi tidak tersedia.',
-      // Link cover dari API memakai http, diubah ke https agar bisa dimuat
-      gambar: (imageLinks['thumbnail'] ?? '').replaceFirst('http://', 'https://'),
+      deskripsi: kalimatPertama.isEmpty
+          ? 'Deskripsi tidak tersedia.'
+          : kalimatPertama.first,
+      // Open Library hanya mengirim id cover, alamat gambarnya disusun sendiri
+      gambar: idCover == null
+          ? ''
+          : 'https://covers.openlibrary.org/b/id/$idCover-M.jpg',
     );
   }
 }

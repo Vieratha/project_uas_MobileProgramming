@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/book.dart';
 import '../exploration/cari_buku_online_page.dart';
 
-// Halaman detail untuk buku hasil pencarian Google Books.
+// Halaman detail untuk buku hasil pencarian Open Library.
 class DetailBukuPage extends StatelessWidget {
   final Book buku;
 
@@ -59,7 +59,7 @@ class DetailBukuPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'Sumber: Google Books',
+                        'Sumber: Open Library',
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xff3164ff),
