@@ -9,6 +9,8 @@ class AkunService {
     await prefs.setString('nama', nama);
     await prefs.setString('email', email);
     await prefs.setString('password', password);
+    // Akun baru dimulai tanpa nomor HP dari akun sebelumnya
+    await prefs.setString('nomor_handphone', '');
   }
 
   // Nilai bisa null jika belum pernah disimpan, jadi diberi default ''
