@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/book.dart';
+import '../../services/database_service.dart';
 import '../exploration/cari_buku_online_page.dart';
 
 // Halaman detail untuk buku hasil pencarian Open Library.
@@ -7,6 +8,24 @@ class DetailBukuPage extends StatelessWidget {
   final Book buku;
 
   const DetailBukuPage({super.key, required this.buku});
+
+  Future<void> simpanKeKoleksi(BuildContext context) async {
+    String pesan;
+    try {
+      final bool berhasil = await DatabaseService().tambahKoleksi(buku);
+      pesan = berhasil
+          ? 'Buku disimpan ke koleksi'
+          : 'Buku sudah ada di koleksi';
+    } catch (e) {
+      // SQLite (sqflite) tidak didukung di web, jadi fitur ini hanya untuk Android
+      pesan = 'Gagal menyimpan. Koleksi hanya tersedia di Android.';
+    }
+
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(pesan)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,13 +95,7 @@ class DetailBukuPage extends StatelessWidget {
               width: double.infinity,
               height: 46,
               child: ElevatedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Penyimpanan koleksi dibuat di Tahap 3'),
-                    ),
-                  );
-                },
+                onPressed: () => simpanKeKoleksi(context),
                 icon: const Icon(Icons.bookmark_add_outlined),
                 label: const Text('Simpan ke Koleksi'),
                 style: ElevatedButton.styleFrom(

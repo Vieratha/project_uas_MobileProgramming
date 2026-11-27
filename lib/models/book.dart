@@ -36,4 +36,26 @@ class Book {
           : 'https://covers.openlibrary.org/b/id/$idCover-M.jpg',
     );
   }
+
+  // Mengubah Book menjadi Map agar bisa disimpan ke tabel SQLite
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'judul': judul,
+      'penulis': penulis,
+      'deskripsi': deskripsi,
+      'gambar': gambar,
+    };
+  }
+
+  // Membuat Book dari satu baris tabel SQLite
+  factory Book.fromMap(Map<String, dynamic> map) {
+    return Book(
+      id: map['id'],
+      judul: map['judul'],
+      penulis: map['penulis'],
+      deskripsi: map['deskripsi'],
+      gambar: map['gambar'],
+    );
+  }
 }

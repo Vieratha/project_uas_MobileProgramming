@@ -4,6 +4,7 @@ import '../exploration/explorationPage.dart';
 import '../profile/profilePage.dart';
 import 'koleksiDimilikiPage.dart';
 import 'koleksiRentalPage.dart';
+import 'koleksi_saya_page.dart';
 
 class KoleksiPage extends StatelessWidget {
   const KoleksiPage({super.key});
@@ -65,6 +66,34 @@ class KoleksiPage extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.black45,
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      //Ini bagian tombol ke Koleksi Saya (buku tersimpan di SQLite)
+                      Card(
+                        color: const Color(0xffE8EEFF),
+                        elevation: 0,
+                        child: ListTile(
+                          leading: const Icon(
+                            Icons.bookmarks_outlined,
+                            color: Color(0xff3164ff),
+                          ),
+                          title: const Text(
+                            'Koleksi Saya',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: const Text('Buku yang kamu simpan dari pencarian online'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const KoleksiSayaPage(),
+                              ),
+                            );
+                          },
                         ),
                       ),
 
