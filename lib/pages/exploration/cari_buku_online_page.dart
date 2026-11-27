@@ -67,7 +67,6 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
       ),
       body: Column(
         children: [
-          //Ini bagian Search Field
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 5, 20, 10),
             child: TextField(
@@ -94,7 +93,6 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
             ),
           ),
 
-          //Ini bagian Hasil Pencarian
           Expanded(child: tampilanHasil()),
         ],
       ),

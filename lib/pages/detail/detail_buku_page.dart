@@ -29,7 +29,6 @@ class DetailBukuPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //Ini bagian Informasi Buku
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -73,7 +72,6 @@ class DetailBukuPage extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            //Ini bagian Tombol Simpan ke Koleksi
             SizedBox(
               width: double.infinity,
               height: 46,
@@ -99,7 +97,6 @@ class DetailBukuPage extends StatelessWidget {
 
             const SizedBox(height: 25),
 
-            //Ini bagian Deskripsi Buku
             const Text(
               'Deskripsi',
               style: TextStyle(

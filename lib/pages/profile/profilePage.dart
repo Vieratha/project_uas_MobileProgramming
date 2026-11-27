@@ -56,7 +56,7 @@ class _ProfilePageState extends State<ProfilePage> {
           nomorHandphoneAwal: nomorHandphone,
         ),
       ),
-    ).then((hasil) {
+    ).then((hasil) async {
       if (hasil != null) {
         setState(() {
           nama = hasil['nama'];
@@ -65,7 +65,7 @@ class _ProfilePageState extends State<ProfilePage> {
         });
 
         // Simpan perubahan agar tidak hilang saat pindah halaman
-        akunService.simpanProfil(nama, email, nomorHandphone);
+        await akunService.simpanProfil(nama, email, nomorHandphone);
       }
     });
   }
