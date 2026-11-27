@@ -89,20 +89,26 @@ class DetailBukuPage extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 20),
-
-            SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: ElevatedButton.icon(
-                onPressed: () => simpanKeKoleksi(context),
-                icon: const Icon(Icons.bookmark_add_outlined),
-                label: const Text('Simpan ke Koleksi'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff3164ff),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+            // Tombol Simpan ke Koleksi disembunyikan sementara,
+            // ubah visible menjadi true untuk menampilkan lagi
+            Visibility(
+              visible: false,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: ElevatedButton.icon(
+                    onPressed: () => simpanKeKoleksi(context),
+                    icon: const Icon(Icons.bookmark_add_outlined),
+                    label: const Text('Simpan ke Koleksi'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xff3164ff),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -374,27 +374,33 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
           ),
 
-          const SizedBox(height: 12),
           //Ini bagian tombol mencari keyword yang sama di Open Library
-          Card(
-            color: const Color(0xffE8EEFF),
-            elevation: 0,
-            child: ListTile(
-              leading: const Icon(
-                Icons.travel_explore,
-                color: Color(0xff3164ff),
-              ),
-              title: Text('Cari "$keyword" di Open Library'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        CariBukuOnlinePage(keywordAwal: keyword),
+          //Disembunyikan sementara, ubah visible menjadi true untuk menampilkan lagi
+          Visibility(
+            visible: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Card(
+                color: const Color(0xffE8EEFF),
+                elevation: 0,
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.travel_explore,
+                    color: Color(0xff3164ff),
                   ),
-                );
-              },
+                  title: Text('Cari "$keyword" di Open Library'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            CariBukuOnlinePage(keywordAwal: keyword),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
 

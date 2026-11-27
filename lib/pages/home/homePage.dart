@@ -940,14 +940,13 @@ class _RentalCard
                 ),
               ),
               TextButton(
+                //Membuka halaman daftar semua buku rental
                 onPressed: () {
-                  ScaffoldMessenger.of(
+                  Navigator.push(
                     context,
-                  ).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Menampilkan semua rental aktif',
-                      ),
+                    MaterialPageRoute(
+                      builder: (context) =>
+                      const KoleksiRentalPage(),
                     ),
                   );
                 },

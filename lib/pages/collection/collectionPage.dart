@@ -69,31 +69,36 @@ class KoleksiPage extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 16),
-
                       //Ini bagian tombol ke Koleksi Saya (buku tersimpan di SQLite)
-                      Card(
-                        color: const Color(0xffE8EEFF),
-                        elevation: 0,
-                        child: ListTile(
-                          leading: const Icon(
-                            Icons.bookmarks_outlined,
-                            color: Color(0xff3164ff),
-                          ),
-                          title: const Text(
-                            'Koleksi Saya',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: const Text('Buku yang kamu simpan dari pencarian online'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const KoleksiSayaPage(),
+                      //Disembunyikan sementara, ubah visible menjadi true untuk menampilkan lagi
+                      Visibility(
+                        visible: false,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: Card(
+                            color: const Color(0xffE8EEFF),
+                            elevation: 0,
+                            child: ListTile(
+                              leading: const Icon(
+                                Icons.bookmarks_outlined,
+                                color: Color(0xff3164ff),
                               ),
-                            );
-                          },
+                              title: const Text(
+                                'Koleksi Saya',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              subtitle: const Text('Buku yang kamu simpan dari pencarian online'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const KoleksiSayaPage(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
 
