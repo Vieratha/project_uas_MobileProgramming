@@ -1,4 +1,6 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../utils/ukuran_buku.dart';
 import '../profile/profilePage.dart';
 import '../exploration/explorationPage.dart';
 import '../collection/collectionPage.dart';
@@ -484,7 +486,7 @@ class _HomePageState extends State<HomePage> {
                 BorderRadius.circular(6),
                 child: Image.asset(
                   'images/assets/WhetherYouCallMeADragon.png',
-                  width: isMobile ? 74 : 89,
+                  width: isMobile ? 76 : 90,
                   height: isMobile ? 108 : 129,
                   fit: BoxFit.cover,
                 ),
@@ -971,7 +973,7 @@ class _RentalCard
                   BorderRadius.circular(6),
                   child: Image.asset(
                     'images/assets/letthemtheory.jpg',
-                    width: 78,
+                    width: 80,
                     height: 115,
                     fit: BoxFit.cover,
                   ),
@@ -1267,8 +1269,11 @@ class _BookSection extends StatelessWidget {
       gap = 24;
     }
 
-    final cardWidth =
-        (availableWidth - (gap * 3)) / 4;
+    //Lebar buku dibagi 4 kolom, tetapi dibatasi agar tidak terlalu besar di layar lebar
+    final cardWidth = min(
+      (availableWidth - (gap * 3)) / 4,
+      lebarMaksCover,
+    );
 
     return Column(
       crossAxisAlignment:
@@ -1328,7 +1333,8 @@ class _BookSection extends StatelessWidget {
             for (int i = 0;
             i < books.length;
             i++)
-              Expanded(
+              //Flexible agar lebar buku mengikuti cardWidth, tidak dipaksa memenuhi layar
+              Flexible(
                 child: Padding(
                   padding: EdgeInsets.only(
                     left: i == 0
@@ -1378,7 +1384,7 @@ class _BookCard
   @override
   Widget build(BuildContext context) {
     final double imageHeight =
-        width * 1.43;
+        width / rasioCover;
 
     return MouseRegion(
       //Ini bagian agar cursor tetap normal

@@ -1,4 +1,6 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../utils/ukuran_buku.dart';
 import '../home/homePage.dart';
 import '../collection/collectionPage.dart';
 import '../profile/profilePage.dart';
@@ -76,6 +78,29 @@ class _ExplorationPageState extends State<ExplorationPage> {
       searchAktif = false;
       searchController.clear();
     });
+  }
+
+  //Kategori yang sedang dipilih pada halaman eksplorasi
+  String kategoriAktif = 'Semua';
+
+  //Daftar pilihan kategori, hanya kategori yang benar-benar ada di daftarBuku
+  final List<String> daftarKategori = [
+    'Semua',
+    'Fiksi',
+    'Komik',
+    'Pengembangan Diri',
+    'Keuangan',
+  ];
+
+  //Ini bagian untuk mengambil buku sesuai kategori yang dipilih
+  List<Map<String, String>> bukuSesuaiKategori() {
+    if (kategoriAktif == 'Semua') {
+      return daftarBuku;
+    }
+
+    return daftarBuku.where((buku) {
+      return buku['kategori'] == kategoriAktif;
+    }).toList();
   }
 
   //Ini bagian untuk mencari buku berdasarkan judul, penulis, atau kategori
@@ -224,6 +249,9 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
   //Ini bagian tampilan utama Eksplorasi
   Widget tampilanEksplorasi() {
+    //Mungkin Anda Suka dan Buku Pilihan memakai daftar yang sama agar konsisten dengan kategori
+    final List<Map<String, String>> bukuKategori = bukuSesuaiKategori();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         20,
@@ -247,18 +275,22 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
           const SizedBox(height: 20),
           //Ini bagian daftar buku rekomendasi
-          SizedBox(
-            height: 285,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: daftarBuku.length,
-              itemBuilder: (context, index) {
-                return kartuBuku(
-                  daftarBuku[index],
-                );
-              },
+          //Tinggi daftar = tinggi cover + ruang untuk judul, penulis, dan kategori
+          if (bukuKategori.isEmpty)
+            kategoriKosong()
+          else
+            SizedBox(
+              height: lebarKartu() / rasioCover + 75,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: bukuKategori.length,
+                itemBuilder: (context, index) {
+                  return kartuBuku(
+                    bukuKategori[index],
+                  );
+                },
+              ),
             ),
-          ),
 
           const SizedBox(height: 30),
           //Ini bagian Kategori
@@ -275,11 +307,8 @@ class _ExplorationPageState extends State<ExplorationPage> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              kategoriButton('Fiksi'),
-              kategoriButton('Komik'),
-              kategoriButton('Romansa'),
-              kategoriButton('Pengembangan Diri'),
-              kategoriButton('Keuangan'),
+              for (String kategori in daftarKategori)
+                kategoriButton(kategori),
             ],
           ),
 
@@ -294,9 +323,12 @@ class _ExplorationPageState extends State<ExplorationPage> {
           ),
 
           const SizedBox(height: 15),
-          bukuListTile(daftarBuku[0]),
-          bukuListTile(daftarBuku[1]),
-          bukuListTile(daftarBuku[2]),
+          //Buku Pilihan menampilkan maksimal 3 buku dari kategori yang dipilih
+          if (bukuKategori.isEmpty)
+            kategoriKosong()
+          else
+            for (Map<String, String> buku in bukuKategori.take(3))
+              bukuListTile(buku),
         ],
       ),
     );
@@ -444,6 +476,12 @@ class _ExplorationPageState extends State<ExplorationPage> {
     );
   }
 
+  //Lebar kartu Mungkin Anda Suka: sekitar 3 kartu terlihat di layar, dibatasi di layar lebar
+  double lebarKartu() {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    return min((screenWidth - 70) / 3, lebarMaksCover);
+  }
+
   //Ini bagian kartu buku pada Mungkin Anda Suka
   Widget kartuBuku(
       Map<String, String> buku) {
@@ -463,7 +501,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
       hoverColor: Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        width: 155,
+        width: lebarKartu(),
         margin: const EdgeInsets.only(
           right: 15,
         ),
@@ -473,8 +511,8 @@ class _ExplorationPageState extends State<ExplorationPage> {
           children: [
             //Ini bagian cover buku
             Container(
-              width: 155,
-              height: 205,
+              width: lebarKartu(),
+              height: lebarKartu() / rasioCover,
               decoration: BoxDecoration(
                 borderRadius:
                 BorderRadius.circular(12),
@@ -495,7 +533,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
               overflow:
               TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -508,7 +546,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
               overflow:
               TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 12,
                 color: Colors.grey,
               ),
             ),
@@ -517,8 +555,11 @@ class _ExplorationPageState extends State<ExplorationPage> {
             //Ini bagian kategori buku
             Text(
               buku['kategori']!,
+              maxLines: 1,
+              overflow:
+              TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 11,
                 color: Colors.grey,
               ),
             ),
@@ -588,8 +629,8 @@ class _ExplorationPageState extends State<ExplorationPage> {
           children: [
             //Ini bagian cover buku
             Container(
-              width: 100,
-              height: 140,
+              width: 72,
+              height: 72 / rasioCover,
               decoration: BoxDecoration(
                 borderRadius:
                 BorderRadius.circular(12),
@@ -646,16 +687,14 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
   //Ini bagian tombol Kategori
   Widget kategoriButton(String nama) {
+    final bool aktif = kategoriAktif == nama;
+
     return InkWell(
+      //Memilih kategori lalu membangun ulang daftar buku
       onTap: () {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(
-          SnackBar(
-            content: Text(
-              'Kategori $nama dipilih',
-            ),
-          ),
-        );
+        setState(() {
+          kategoriAktif = nama;
+        });
       },
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
@@ -666,17 +705,39 @@ class _ExplorationPageState extends State<ExplorationPage> {
           horizontal: 18,
           vertical: 10,
         ),
+        //Kategori yang aktif diberi warna biru agar terlihat jelas
         decoration: BoxDecoration(
-          color: const Color(0xffF1F1F1),
+          color: aktif
+              ? const Color(0xff3164ff)
+              : const Color(0xffF1F1F1),
           borderRadius:
           BorderRadius.circular(20),
         ),
         child: Text(
           nama,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
+            color: aktif ? Colors.white : Colors.black,
+            fontWeight: aktif ? FontWeight.bold : FontWeight.normal,
           ),
         ),
+      ),
+    );
+  }
+
+  //Ini bagian pesan saat kategori belum memiliki buku
+  Widget kategoriKosong() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 20),
+      child: Row(
+        children: [
+          Icon(Icons.menu_book_outlined, color: Colors.grey),
+          SizedBox(width: 10),
+          Text(
+            'Belum ada buku di kategori ini',
+            style: TextStyle(color: Colors.grey),
+          ),
+        ],
       ),
     );
   }

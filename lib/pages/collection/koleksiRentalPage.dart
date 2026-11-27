@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../utils/ukuran_buku.dart';
 
 class KoleksiRentalPage extends StatelessWidget {
   const KoleksiRentalPage({super.key});
@@ -72,9 +73,8 @@ class KoleksiRentalPage extends StatelessWidget {
                           const SizedBox(height: 14),
 
                           //Ini bagian Daftar Buku Rental
-                          Row(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                          BarisBuku(
+                            jarak: bookSpacing,
                             children: [
                               //Ini bagian Buku Rental Pertama
                               Expanded(
@@ -112,6 +112,10 @@ class KoleksiRentalPage extends StatelessWidget {
                                   days: '8 Hari Lagi',
                                 ),
                               ),
+
+                              //Slot kosong agar ukuran cover sama dengan Buku Dimiliki (4 kolom)
+                              SizedBox(width: bookSpacing),
+                              const Expanded(child: SizedBox()),
                             ],
                           ),
                         ],
@@ -206,7 +210,7 @@ class _RentalBook extends StatelessWidget {
       children: [
         //Ini bagian Cover Buku Rental
         AspectRatio(
-          aspectRatio: 0.70,
+          aspectRatio: rasioCover,
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(6),

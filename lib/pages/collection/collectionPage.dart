@@ -5,6 +5,7 @@ import '../profile/profilePage.dart';
 import 'koleksiDimilikiPage.dart';
 import 'koleksiRentalPage.dart';
 import 'koleksi_saya_page.dart';
+import '../../utils/ukuran_buku.dart';
 
 class KoleksiPage extends StatelessWidget {
   const KoleksiPage({super.key});
@@ -231,8 +232,8 @@ class KoleksiPage extends StatelessWidget {
               children: [
                 //Ini bagian Daftar Buku Dimiliki
                 //Ini bagian Daftar Buku Dimiliki
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                BarisBuku(
+                  jarak: bookSpacing,
                   children: [
                     //Ini bagian Buku Pertama
                     Expanded(
@@ -448,8 +449,8 @@ class KoleksiPage extends StatelessWidget {
               children: [
                 //Ini bagian Daftar Buku Rental
                 //Ini bagian Daftar Buku Rental
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                BarisBuku(
+                  jarak: bookSpacing,
                   children: [
                     //Ini bagian Buku Rental Pertama
                     Expanded(
@@ -487,6 +488,10 @@ class KoleksiPage extends StatelessWidget {
                         days: '8 Hari Lagi',
                       ),
                     ),
+
+                    //Slot kosong agar ukuran cover sama dengan Buku Dimiliki (4 kolom)
+                    SizedBox(width: bookSpacing),
+                    const Expanded(child: SizedBox()),
                   ],
                 ),
 
@@ -663,7 +668,7 @@ class _BookItem extends StatelessWidget {
       children: [
         //Ini bagian Cover Buku
         AspectRatio(
-          aspectRatio: 0.70,
+          aspectRatio: rasioCover,
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
@@ -727,7 +732,7 @@ class _RentalBookItem extends StatelessWidget {
       children: [
         //Ini bagian Cover Buku Rental
         AspectRatio(
-          aspectRatio: 0.70,
+          aspectRatio: rasioCover,
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
