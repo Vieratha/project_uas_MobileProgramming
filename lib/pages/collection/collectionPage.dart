@@ -5,7 +5,6 @@ import '../profile/profilePage.dart';
 import 'koleksiDimilikiPage.dart';
 import 'koleksiRentalPage.dart';
 import 'koleksi_saya_page.dart';
-import '../../utils/ukuran_buku.dart';
 import '../../services/transaksi_service.dart';
 import 'daftar_buku_transaksi.dart';
 
@@ -232,64 +231,12 @@ class KoleksiPage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                //Ini bagian buku hasil simulasi Beli (maksimal 4 terbaru)
+                //Ini bagian Daftar Buku Dimiliki (maksimal 4 terbaru)
                 DaftarBukuTransaksi(
                   daftar: TransaksiService().getDimiliki(),
                   jarak: bookSpacing,
                   batas: 4,
-                ),
-
-                //Ini bagian Daftar Buku Dimiliki
-                //Ini bagian Daftar Buku Dimiliki
-                BarisBuku(
-                  jarak: bookSpacing,
-                  children: [
-                    //Ini bagian Buku Pertama
-                    Expanded(
-                      child: _BookItem(
-                        image:
-                        'images/assets/misteripatung.jpg',
-                        title: 'Misteri Patung Garam',
-                        author: 'Ruwi Meita',
-                      ),
-                    ),
-
-                    SizedBox(width: bookSpacing),
-
-                    //Ini bagian Buku Kedua
-                    Expanded(
-                      child: _BookItem(
-                        image:
-                        'images/assets/atomichabits.jpg',
-                        title: 'Atomic Habits',
-                        author: 'James Clear',
-                      ),
-                    ),
-
-                    SizedBox(width: bookSpacing),
-
-                    //Ini bagian Buku Ketiga
-                    Expanded(
-                      child: _BookItem(
-                        image:
-                        'images/assets/connectgroup.png',
-                        title: 'Connect Group',
-                        author: 'GMS Church',
-                      ),
-                    ),
-
-                    SizedBox(width: bookSpacing),
-
-                    //Ini bagian Buku Keempat
-                    Expanded(
-                      child: _BookItem(
-                        image:
-                        'images/assets/injustice2.jpg',
-                        title: 'Injustice 2',
-                        author: 'Tom Taylor',
-                      ),
-                    ),
-                  ],
+                  pesanKosong: 'Belum ada buku yang dimiliki.',
                 ),
 
                 const SizedBox(height: 14),
@@ -314,13 +261,13 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    //Total = 4 buku bawaan + buku hasil simulasi Beli
+                    //Total buku yang dimiliki dari simulasi Beli
                     Expanded(
                       child: FutureBuilder<List<Map<String, String>>>(
                         future: TransaksiService().getDimiliki(),
                         builder: (context, snapshot) {
                           return Text(
-                            'Total ${4 + (snapshot.data?.length ?? 0)} Buku',
+                            'Total ${snapshot.data?.length ?? 0} Buku',
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color(0xff005dff),
@@ -462,60 +409,13 @@ class KoleksiPage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                //Ini bagian buku hasil simulasi Rental (maksimal 4 terbaru)
+                //Ini bagian Daftar Buku Rental (maksimal 4 terbaru)
                 DaftarBukuTransaksi(
                   daftar: TransaksiService().getRentalAktif(),
                   jarak: bookSpacing,
                   rental: true,
                   batas: 4,
-                ),
-
-                //Ini bagian Daftar Buku Rental
-                //Ini bagian Daftar Buku Rental
-                BarisBuku(
-                  jarak: bookSpacing,
-                  children: [
-                    //Ini bagian Buku Rental Pertama
-                    Expanded(
-                      child: _RentalBookItem(
-                        image:
-                        'images/assets/letthemtheory.jpg',
-                        title: 'The Let Them Theory',
-                        author: 'Mel Robbins',
-                        days: '3 Hari Lagi',
-                      ),
-                    ),
-
-                    SizedBox(width: bookSpacing),
-
-                    //Ini bagian Buku Rental Kedua
-                    Expanded(
-                      child: _RentalBookItem(
-                        image:
-                        'images/assets/cintabedausia.png',
-                        title: 'Cinta Beda Usia',
-                        author: 'Nev Nov',
-                        days: '6 Hari Lagi',
-                      ),
-                    ),
-
-                    SizedBox(width: bookSpacing),
-
-                    //Ini bagian Buku Rental Ketiga
-                    Expanded(
-                      child: _RentalBookItem(
-                        image:
-                        'images/assets/toloverelease.png',
-                        title: 'To Love, Release',
-                        author: 'Pipit Chie',
-                        days: '8 Hari Lagi',
-                      ),
-                    ),
-
-                    //Slot kosong agar ukuran cover sama dengan Buku Dimiliki (4 kolom)
-                    SizedBox(width: bookSpacing),
-                    const Expanded(child: SizedBox()),
-                  ],
+                  pesanKosong: 'Kamu belum memiliki rental aktif.',
                 ),
 
                 const SizedBox(height: 14),
@@ -540,13 +440,13 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    //Total = 3 buku rental bawaan + rental hasil simulasi yang masih aktif
+                    //Total rental hasil simulasi Rental yang masih aktif
                     Expanded(
                       child: FutureBuilder<List<Map<String, String>>>(
                         future: TransaksiService().getRentalAktif(),
                         builder: (context, snapshot) {
                           return Text(
-                            'Total ${3 + (snapshot.data?.length ?? 0)} Buku Rental',
+                            'Total ${snapshot.data?.length ?? 0} Buku Rental',
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color(0xff00aa74),
@@ -674,167 +574,6 @@ class KoleksiPage extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-//Ini bagian Item Buku Dimiliki
-class _BookItem extends StatelessWidget {
-  final String image;
-  final String title;
-  final String author;
-
-  const _BookItem({
-    required this.image,
-    required this.title,
-    required this.author,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        //Ini bagian Cover Buku
-        AspectRatio(
-          aspectRatio: rasioCover,
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              image: DecorationImage(
-                image: AssetImage(image),
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 5),
-
-        //Ini bagian Judul Buku
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-
-        const SizedBox(height: 1),
-
-        //Ini bagian Nama Penulis
-        Text(
-          author,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 9,
-            color: Colors.black54,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-//Ini bagian Item Buku Rental
-class _RentalBookItem extends StatelessWidget {
-  final String image;
-  final String title;
-  final String author;
-  final String days;
-
-  const _RentalBookItem({
-    required this.image,
-    required this.title,
-    required this.author,
-    required this.days,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        //Ini bagian Cover Buku Rental
-        AspectRatio(
-          aspectRatio: rasioCover,
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              image: DecorationImage(
-                image: AssetImage(image),
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 5),
-
-        //Ini bagian Judul Buku Rental
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-
-        const SizedBox(height: 1),
-
-        //Ini bagian Nama Penulis Rental
-        Text(
-          author,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 9,
-            color: Colors.black54,
-          ),
-        ),
-
-        const SizedBox(height: 5),
-
-        //Ini bagian Sisa Waktu Rental
-        Container(
-          height: 17,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 6,
-          ),
-          decoration: BoxDecoration(
-            color: const Color(0xffc4ffcb),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.calendar_month,
-                size: 10,
-                color: Color(0xff00aa74),
-              ),
-
-              const SizedBox(width: 3),
-
-              Text(
-                days,
-                style: const TextStyle(
-                  fontSize: 9,
-                  color: Color(0xff00aa74),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

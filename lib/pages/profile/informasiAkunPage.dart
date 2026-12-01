@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'foto_profil.dart';
 
 class InformasiAkunPage extends StatefulWidget {
   final String namaAwal;
   final String emailAwal;
   final String nomorHandphoneAwal;
+  // Foto profil (base64) dikirim dari halaman Profil
+  final String fotoProfil;
 
   const InformasiAkunPage({
     super.key,
     required this.namaAwal,
     required this.emailAwal,
     required this.nomorHandphoneAwal,
+    required this.fotoProfil,
   });
 
   @override
@@ -192,15 +196,7 @@ class _InformasiAkunPageState extends State<InformasiAkunPage> {
           children: [
             const SizedBox(height: 20),
             //Ini bagian Foto Profil
-            CircleAvatar(
-              radius: 32,
-              backgroundColor: Colors.grey.shade300,
-              child: const Icon(
-                Icons.person,
-                size: 40,
-                color: Colors.white,
-              ),
-            ),
+            fotoProfilBulat(widget.fotoProfil, 64),
 
             const SizedBox(height: 8),
             //Ini bagian Nama Profil

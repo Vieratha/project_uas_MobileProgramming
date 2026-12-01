@@ -12,11 +12,14 @@ class DaftarBukuTransaksi extends StatelessWidget {
   final bool rental;
   // Jumlah maksimal buku yang ditampilkan (untuk ringkasan di halaman Koleksi)
   final int batas;
+  // Pesan yang ditampilkan jika belum ada buku
+  final String pesanKosong;
 
   const DaftarBukuTransaksi({
     super.key,
     required this.daftar,
     required this.jarak,
+    required this.pesanKosong,
     this.rental = false,
     this.batas = 100,
   });
@@ -26,11 +29,41 @@ class DaftarBukuTransaksi extends StatelessWidget {
     return FutureBuilder<List<Map<String, String>>>(
       future: daftar,
       builder: (context, snapshot) {
+        // Selama data dibaca, belum ditampilkan apa-apa agar pesan kosong tidak berkedip
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox(height: 60);
+        }
+
         final List<Map<String, String>> buku =
             (snapshot.data ?? []).take(batas).toList();
-        // Belum ada transaksi: tidak menampilkan apa-apa
+        // Empty state: belum ada buku dari simulasi Beli/Rental
         if (buku.isEmpty) {
-          return const SizedBox();
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: Center(
+              child: Column(
+                children: [
+                  Icon(
+                    rental ? Icons.schedule : Icons.menu_book_outlined,
+                    size: 36,
+                    color: Colors.grey,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    pesanKosong,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Buka Detail Buku lalu tekan Beli atau Rental.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11, color: Colors.grey),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
 
         return Column(

@@ -1,7 +1,7 @@
 // Sumber data buku lokal (bukan dari API).
 // Setiap buku hanya ditulis satu kali di sini, lalu halaman lain mengambilnya
 // berdasarkan id, sehingga judul, penulis, dan cover selalu sama di semua halaman.
-// 'kategori' hanya diisi untuk buku yang memang sudah punya kategori di Eksplorasi.
+// 'kategori' (ditampilkan sebagai Genre di Detail Buku) hanya diisi jika ada sumbernya di project.
 final List<Map<String, String>> semuaBukuLokal = [
   {
     // Tahun, halaman, deskripsi, dan kategori diambil dari halaman detail dan pembayaran Rumah Lebah (UTS)
@@ -23,15 +23,19 @@ final List<Map<String, String>> semuaBukuLokal = [
     'gambar': 'images/assets/atomichabits.jpg',
   },
   {
+    // Genre dari desain Figma Libra (frame Pengelolaan Buku: Connect Group - Spiritual)
     'id': 'connect-group',
     'judul': 'Connect Group',
     'penulis': 'GMS Church',
+    'kategori': 'Spiritual',
     'gambar': 'images/assets/connectgroup.png',
   },
   {
+    // Genre dari section Home tempat buku ini ditampilkan (Sastra & Fiksi)
     'id': 'twelve-months',
     'judul': 'Twelve Months',
     'penulis': 'Jim Butcher',
+    'kategori': 'Fiksi',
     'gambar': 'images/assets/twelvemonths.jpg',
   },
   {

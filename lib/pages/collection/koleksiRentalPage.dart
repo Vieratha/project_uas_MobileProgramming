@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../utils/ukuran_buku.dart';
 import '../../services/transaksi_service.dart';
 import 'daftar_buku_transaksi.dart';
 
@@ -74,58 +73,12 @@ class KoleksiRentalPage extends StatelessWidget {
 
                           const SizedBox(height: 14),
 
-                          //Ini bagian buku hasil simulasi Rental yang masih aktif
+                          //Ini bagian Daftar Buku Rental (hasil simulasi Rental yang masih aktif)
                           DaftarBukuTransaksi(
                             daftar: TransaksiService().getRentalAktif(),
                             jarak: bookSpacing,
                             rental: true,
-                          ),
-
-                          //Ini bagian Daftar Buku Rental
-                          BarisBuku(
-                            jarak: bookSpacing,
-                            children: [
-                              //Ini bagian Buku Rental Pertama
-                              Expanded(
-                                child: _RentalBook(
-                                  image:
-                                  'images/assets/letthemtheory.jpg',
-                                  title: 'The Let Them Theory',
-                                  author: 'Mel Robbins',
-                                  days: '3 Hari Lagi',
-                                ),
-                              ),
-
-                              SizedBox(width: bookSpacing),
-
-                              //Ini bagian Buku Rental Kedua
-                              Expanded(
-                                child: _RentalBook(
-                                  image:
-                                  'images/assets/cintabedausia.png',
-                                  title: 'Cinta Beda Usia',
-                                  author: 'Nev Nov',
-                                  days: '6 Hari Lagi',
-                                ),
-                              ),
-
-                              SizedBox(width: bookSpacing),
-
-                              //Ini bagian Buku Rental Ketiga
-                              Expanded(
-                                child: _RentalBook(
-                                  image:
-                                  'images/assets/toloverelease.png',
-                                  title: 'To Love, Release',
-                                  author: 'Pipit Chie',
-                                  days: '8 Hari Lagi',
-                                ),
-                              ),
-
-                              //Slot kosong agar ukuran cover sama dengan Buku Dimiliki (4 kolom)
-                              SizedBox(width: bookSpacing),
-                              const Expanded(child: SizedBox()),
-                            ],
+                            pesanKosong: 'Kamu belum memiliki rental aktif.',
                           ),
                         ],
                       ),
@@ -193,107 +146,6 @@ class KoleksiRentalPage extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-
-//Ini bagian Item Buku Rental
-class _RentalBook extends StatelessWidget {
-  final String image;
-  final String title;
-  final String author;
-  final String days;
-
-  const _RentalBook({
-    required this.image,
-    required this.title,
-    required this.author,
-    required this.days,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        //Ini bagian Cover Buku Rental
-        AspectRatio(
-          aspectRatio: rasioCover,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              image: DecorationImage(
-                image: AssetImage(image),
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 6),
-
-        //Ini bagian Judul Buku Rental
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-
-        const SizedBox(height: 2),
-
-        //Ini bagian Nama Penulis Rental
-        Text(
-          author,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 9,
-            color: Colors.black54,
-          ),
-        ),
-
-        const SizedBox(height: 5),
-
-        //Ini bagian Sisa Waktu Rental
-        Container(
-          height: 17,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 6,
-          ),
-          decoration: BoxDecoration(
-            color: const Color(0xffc4ffcb),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              //Ini bagian Icon Waktu Rental
-              const Icon(
-                Icons.calendar_month,
-                size: 10,
-                color: Color(0xff00aa74),
-              ),
-
-              const SizedBox(width: 3),
-
-              //Ini bagian Teks Waktu Rental
-              Text(
-                days,
-                style: const TextStyle(
-                  fontSize: 9,
-                  color: Color(0xff00aa74),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

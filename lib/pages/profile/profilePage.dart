@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../home/homePage.dart';
 import '../exploration/explorationPage.dart';
 import 'informasiAkunPage.dart';
+import 'foto_profil.dart';
 import 'keamananPage.dart';
 import 'riwayatPembelianPage.dart';
 import 'pusatBantuanPage.dart';
@@ -27,9 +28,9 @@ class _ProfilePageState extends State<ProfilePage> {
   String email = '';
   String nomorHandphone = '';
   String fotoProfil = '';
-  //Jumlah buku = buku bawaan Koleksi (4 dimiliki, 3 rental) + hasil simulasi Beli/Rental
-  int jumlahDimiliki = 4;
-  int jumlahRental = 3;
+  //Jumlah buku dari simulasi Beli/Rental (sama dengan halaman Koleksi)
+  int jumlahDimiliki = 0;
+  int jumlahRental = 0;
 
   @override
   void initState() {
@@ -53,21 +54,32 @@ class _ProfilePageState extends State<ProfilePage> {
       email = emailTersimpan;
       nomorHandphone = nomorTersimpan;
       fotoProfil = fotoTersimpan;
-      jumlahDimiliki = 4 + dimilikiBaru;
-      jumlahRental = 3 + rentalBaru;
+      jumlahDimiliki = dimilikiBaru;
+      jumlahRental = rentalBaru;
     });
   }
 
   // Memilih foto dari galeri/file lalu menyimpannya di perangkat (tidak diupload ke server)
   // Package image_picker dipakai karena Flutter tidak punya pemilih gambar bawaan
   Future<void> gantiFoto() async {
-    // Gambar diperkecil agar teks base64 tidak terlalu besar untuk SharedPreferences
-    final XFile? foto = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 400,
-      maxHeight: 400,
-      imageQuality: 70,
-    );
+    XFile? foto;
+    try {
+      // Gambar diperkecil agar teks base64 tidak terlalu besar untuk SharedPreferences
+      foto = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 400,
+        maxHeight: 400,
+        imageQuality: 70,
+      );
+    } catch (e) {
+      // Contoh: plugin belum terdaftar karena aplikasi belum dijalankan ulang
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal membuka pemilih foto')),
+      );
+      return;
+    }
+    // Pengguna menutup pemilih foto tanpa memilih gambar
     if (foto == null) return;
 
     final String data = base64Encode(await foto.readAsBytes());
@@ -88,6 +100,7 @@ class _ProfilePageState extends State<ProfilePage> {
           namaAwal: nama,
           emailAwal: email,
           nomorHandphoneAwal: nomorHandphone,
+          fotoProfil: fotoProfil,
         ),
       ),
     ).then((hasil) async {
@@ -252,33 +265,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             child: Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              Container(
-                                width: 55,
-                                height: 55,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.grey,
-                                ),
-                                child: ClipOval(
-                                  child: fotoProfil.isNotEmpty
-                                      ? Image.memory(
-                                          base64Decode(fotoProfil),
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Image.asset(
-                                    'images/assets/uriel.png',
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) {
-                                      return const Icon(
-                                        Icons.person,
-                                        size: 38,
-                                        color: Colors.white,
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
+                              fotoProfilBulat(fotoProfil, 55),
 
                               //Ini bagian Tombol Kamera
                               Positioned(

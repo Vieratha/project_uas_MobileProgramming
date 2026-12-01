@@ -155,7 +155,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   }
 
   // Kotak kecil berisi satu informasi buku, contoh: Tahun Terbit
-  Widget infoBuku(String label, String isi) {
+  Widget infoBuku(String label, String isi, {String kosong = 'Tidak tersedia'}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
@@ -167,7 +167,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
         children: [
           Text(
             // Data yang tidak ada di API tidak dikarang
-            isi.isEmpty ? 'Tidak tersedia' : isi,
+            isi.isEmpty ? kosong : isi,
             textAlign: TextAlign.center,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
@@ -282,7 +282,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                 const SizedBox(height: 20),
 
                 //Tahun dan Halaman pendek, jadi bersebelahan dengan tinggi yang sama.
-                //Kategori bisa panjang, jadi diberi baris sendiri selebar layar
+                //Genre bisa panjang, jadi diberi baris sendiri selebar layar
                 Row(
                   children: [
                     Expanded(child: infoBuku('Tahun Terbit', buku.tahun)),
@@ -291,7 +291,8 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                infoBuku('Kategori', buku.subjek),
+                //Genre berasal dari subject Open Library atau kategori buku lokal
+                infoBuku('Genre', buku.subjek, kosong: 'Genre tidak tersedia'),
 
                 const SizedBox(height: 20),
 

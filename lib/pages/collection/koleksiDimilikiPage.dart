@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../utils/ukuran_buku.dart';
 import '../../services/transaksi_service.dart';
 import 'daftar_buku_transaksi.dart';
 
@@ -74,63 +73,11 @@ class KoleksiDimilikiPage extends StatelessWidget {
 
                           const SizedBox(height: 14),
 
-                          //Ini bagian buku hasil simulasi Beli
+                          //Ini bagian Daftar Buku Dimiliki (hasil simulasi Beli)
                           DaftarBukuTransaksi(
                             daftar: TransaksiService().getDimiliki(),
                             jarak: bookSpacing,
-                          ),
-
-                          //Ini bagian Daftar Buku
-                          BarisBuku(
-                            jarak: bookSpacing,
-                            children: [
-                              //Ini bagian Buku Pertama
-                              Expanded(
-                                child: _OwnedBook(
-                                  image:
-                                  'images/assets/misteripatung.jpg',
-                                  title: 'Misteri Patung Garam',
-                                  author: 'Ruwi Meita',
-                                ),
-                              ),
-
-                              SizedBox(width: bookSpacing),
-
-                              //Ini bagian Buku Kedua
-                              Expanded(
-                                child: _OwnedBook(
-                                  image:
-                                  'images/assets/atomichabits.jpg',
-                                  title: 'Atomic Habits',
-                                  author: 'James Clear',
-                                ),
-                              ),
-
-                              SizedBox(width: bookSpacing),
-
-                              //Ini bagian Buku Ketiga
-                              Expanded(
-                                child: _OwnedBook(
-                                  image:
-                                  'images/assets/connectgroup.png',
-                                  title:
-                                  'Connect Group Training 1',
-                                  author: 'GMS Church',
-                                ),
-                              ),
-
-                              SizedBox(width: bookSpacing),
-
-                              //Ini bagian Buku Keempat
-                              Expanded(
-                                child: _OwnedBook(
-                                  image:
-                                  'images/assets/injustice2.jpg',
-                                  title: 'Injustice 2',
-                                  author: 'Tom Taylor',
-                                ),
-                              ),
-                            ],
+                            pesanKosong: 'Belum ada buku yang dimiliki.',
                           ),
                         ],
                       ),
@@ -198,68 +145,6 @@ class KoleksiDimilikiPage extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-
-//Ini bagian Item Buku Dimiliki
-class _OwnedBook extends StatelessWidget {
-  final String image;
-  final String title;
-  final String author;
-
-  const _OwnedBook({
-    required this.image,
-    required this.title,
-    required this.author,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        //Ini bagian Cover Buku
-        AspectRatio(
-          aspectRatio: rasioCover,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              image: DecorationImage(
-                image: AssetImage(image),
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 6),
-
-        //Ini bagian Judul Buku
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-
-        const SizedBox(height: 2),
-
-        //Ini bagian Nama Penulis
-        Text(
-          author,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 9,
-            color: Colors.black54,
-          ),
-        ),
-      ],
     );
   }
 }
