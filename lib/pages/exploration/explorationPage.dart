@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../utils/ukuran_buku.dart';
+import '../../data/buku_lokal.dart';
 import '../home/homePage.dart';
 import '../collection/collectionPage.dart';
 import '../profile/profilePage.dart';
@@ -20,44 +21,15 @@ class _ExplorationPageState extends State<ExplorationPage> {
   //Untuk mengetahui apakah search bar sedang aktif
   bool searchAktif = false;
   //Ini bagian daftar buku yang digunakan pada halaman eksplorasi
-  final List<Map<String, String>> daftarBuku = [
-    {
-      'judul': 'Bumi',
-      'penulis': 'Tere Liye',
-      'kategori': 'Fiksi',
-      'gambar': 'images/assets/Bumi.jpg',
-    },
-    {
-      'judul': 'Laskar Pelangi',
-      'penulis': 'Andrea Hirata',
-      'kategori': 'Fiksi',
-      'gambar': 'images/assets/LaskarPelangi.jpg',
-    },
-    {
-      'judul': 'Negeri 5 Menara',
-      'penulis': 'Ahmad Fuadi',
-      'kategori': 'Fiksi',
-      'gambar': 'images/assets/Negeri5Menara.jpg',
-    },
-    {
-      'judul': 'Atomic Habits',
-      'penulis': 'James Clear',
-      'kategori': 'Pengembangan Diri',
-      'gambar': 'images/assets/AtomicHabits.jpg',
-    },
-    {
-      'judul': 'The Psychology of Money',
-      'penulis': 'Morgan Housel',
-      'kategori': 'Keuangan',
-      'gambar': 'images/assets/Psychology.jpg',
-    },
-    {
-      'judul': 'Injustice 2',
-      'penulis': 'Tom Taylor',
-      'kategori': 'Komik',
-      'gambar': 'images/assets/Injustice2.jpg',
-    },
-  ];
+  //Data diambil dari sumber data lokal terpusat (lib/data/buku_lokal.dart)
+  final List<Map<String, String>> daftarBuku = ambilBuku([
+    'bumi',
+    'laskar-pelangi',
+    'negeri-5-menara',
+    'atomic-habits',
+    'psychology-of-money',
+    'injustice-2',
+  ]);
 
   @override
   void dispose() {

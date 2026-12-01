@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../utils/ukuran_buku.dart';
+import '../../data/buku_lokal.dart';
 import '../profile/profilePage.dart';
 import '../exploration/explorationPage.dart';
 import '../collection/collectionPage.dart';
@@ -45,120 +46,41 @@ class _HomePageState extends State<HomePage> {
     },
   ];
 
-  final List<Map<String, String>> bukuPopuler = [
-    {
-      'judul': 'Rumah Lebah',
-      'penulis': 'Ruwi Meita',
-      'gambar': 'images/assets/rumahlebah.jpg',
-    },
-    {
-      'judul': 'Atomic Habits',
-      'penulis': 'James Clear',
-      'gambar': 'images/assets/atomichabits.jpg',
-    },
-    {
-      'judul': 'Connect Group',
-      'penulis': 'GMS Church',
-      'gambar': 'images/assets/connectgroup.png',
-    },
-    {
-      'judul': 'Twelve Months',
-      'penulis': 'Jim Butcher',
-      'gambar': 'images/assets/twelvemonths.jpg',
-    },
-  ];
+  //Data buku diambil dari sumber data lokal terpusat (lib/data/buku_lokal.dart)
+  final List<Map<String, String>> bukuPopuler = ambilBuku([
+    'rumah-lebah',
+    'atomic-habits',
+    'connect-group',
+    'twelve-months',
+  ]);
 
-  final List<Map<String, String>> rekomendasi = [
-    {
-      'judul': 'Forensic Psychology',
-      'penulis': 'Connor Whiteley',
-      'gambar': 'images/assets/forensicpsychology.jpeg',
-    },
-    {
-      'judul': 'Time Management',
-      'penulis': 'Sudhir Dixit',
-      'gambar': 'images/assets/timemanagement.webp',
-    },
-    {
-      'judul': 'Kapan Jatuh Cinta',
-      'penulis': 'Hanif Mahaldi',
-      'gambar': 'images/assets/kapanjatuhcinta.jpeg',
-    },
-    {
-      'judul': 'Kurir Jiwa',
-      'penulis': 'Hanif Mahaldi',
-      'gambar': 'images/assets/kurirjiwa.jpg',
-    },
-  ];
+  final List<Map<String, String>> rekomendasi = ambilBuku([
+    'forensic-psychology',
+    'time-management',
+    'kapan-jatuh-cinta',
+    'kurir-jiwa',
+  ]);
 
-  final List<Map<String, String>> bisnis = [
-    {
-      'judul': '108 Tanya Jawab',
-      'penulis': 'Joko Salim, S.Kom.',
-      'gambar': 'images/assets/108jawaban.jpeg',
-    },
-    {
-      'judul': 'Kebelet Kaya',
-      'penulis': 'Mardigu WP',
-      'gambar': 'images/assets/kebeletkaya.jpeg',
-    },
-    {
-      'judul': 'Kapan Jatuh Cinta',
-      'penulis': 'Hanif Mahaldi',
-      'gambar': 'images/assets/kapanjatuhcinta.jpeg',
-    },
-    {
-      'judul': 'Jangan Belanja',
-      'penulis': 'Benny Lo',
-      'gambar': 'images/assets/atomichabits.jpg',
-    },
-  ];
+  final List<Map<String, String>> bisnis = ambilBuku([
+    '108-tanya-jawab',
+    'kebelet-kaya',
+    'kapan-jatuh-cinta',
+    'jangan-belanja',
+  ]);
 
-  final List<Map<String, String>> sastra = [
-    {
-      'judul': 'Pulang',
-      'penulis': 'Tere Liye',
-      'gambar': 'images/assets/pulang.jpeg',
-    },
-    {
-      'judul': 'Negeri Para Bedebah',
-      'penulis': 'Tere Liye',
-      'gambar': 'images/assets/negeriparabedebah.jpg',
-    },
-    {
-      'judul': 'It Takes Two',
-      'penulis': 'Niken Darcy',
-      'gambar': 'images/assets/ittakes.jpg',
-    },
-    {
-      'judul': 'Twelve Months',
-      'penulis': 'Jim Butcher',
-      'gambar': 'images/assets/twelvemonths.jpg',
-    },
-  ];
+  final List<Map<String, String>> sastra = ambilBuku([
+    'pulang',
+    'negeri-para-bedebah',
+    'it-takes-two',
+    'twelve-months',
+  ]);
 
-  final List<Map<String, String>> sepertiInjustice = [
-    {
-      'judul': 'Injustice: Gods',
-      'penulis': 'Brian Buccellato',
-      'gambar': 'images/assets/injustice.jpeg',
-    },
-    {
-      'judul': 'Nightwing Vol.',
-      'penulis': 'Tom Taylor',
-      'gambar': 'images/assets/nightwing.jpg',
-    },
-    {
-      'judul': 'Injustice 2',
-      'penulis': 'Tom Taylor',
-      'gambar': 'images/assets/injustice2.jpg',
-    },
-    {
-      'judul': 'Guardians',
-      'penulis': 'Brian Michael',
-      'gambar': 'images/assets/guardians.webp',
-    },
-  ];
+  final List<Map<String, String>> sepertiInjustice = ambilBuku([
+    'injustice-gods',
+    'nightwing',
+    'injustice-2',
+    'guardians',
+  ]);
 
   String namaUser = '';
 
