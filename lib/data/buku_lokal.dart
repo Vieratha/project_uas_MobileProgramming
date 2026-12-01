@@ -4,10 +4,16 @@
 // 'kategori' hanya diisi untuk buku yang memang sudah punya kategori di Eksplorasi.
 final List<Map<String, String>> semuaBukuLokal = [
   {
+    // Tahun, halaman, deskripsi, dan kategori diambil dari halaman detail dan pembayaran Rumah Lebah (UTS)
     'id': 'rumah-lebah',
     'judul': 'Rumah Lebah',
     'penulis': 'Ruwi Meita',
+    'kategori': 'Fiksi',
     'gambar': 'images/assets/rumahlebah.jpg',
+    'tahun': '2019',
+    'halaman': '284',
+    'deskripsi':
+        'Mala, gadis kecil berusia enam tahun yang terobsesi dengan ensiklopedia. Dia hanya membaca buku ensiklopedia dan selalu mengurutkan buku satu sampai buku terakhir dari sisi kiri ke sisi kanan. Dia juga tertarik dengan beruang. Di rumah, Mala hanya tinggal bersama orangtuanya, tetapi dia selalu membicarakan enam orang asing yang hidup bersama di dalam rumahnya. Dia selalu takut pada Satira, bersahabat dekat dengan Wilis, berbicara dengan Tante Ana yang suka berdandan, belajar bahasa Spanyol dengan Abuela, dan si Kembar yang hanya bisa mendengar, melihat dan mencatat. Siapakah sebenarnya enam orang asing yang selalu dibicarakan Mala? Rahasia apakah yang dimiliki oleh enam orang asing tersebut?',
   },
   {
     'id': 'atomic-habits',

@@ -5,17 +5,15 @@ import '../../services/database_service.dart';
 import '../../services/transaksi_service.dart';
 import '../../utils/ukuran_buku.dart';
 import '../exploration/cari_buku_online_page.dart';
-import 'detailRumahLebah.dart';
+import 'paymentPembelian.dart';
+import 'paymentRental.dart';
 
 // Membuka halaman detail dari card buku (data Map dari Home, Eksplorasi, atau Lihat Semua)
 void bukaDetailBuku(BuildContext context, Map<String, String> buku) {
   Navigator.push(
     context,
     MaterialPageRoute(
-      // Rumah Lebah tetap memakai halaman detail khusus dari UTS
-      builder: (context) => buku['id'] == 'rumah-lebah'
-          ? const DetailRumahLebah()
-          : DetailBukuPage(buku: Book.fromMap(buku)),
+      builder: (context) => DetailBukuPage(buku: Book.fromMap(buku)),
     ),
   );
 }
@@ -78,8 +76,23 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     return setuju == true;
   }
 
+  // Rumah Lebah tetap memakai halaman pembayaran dari UTS (pembayaran, riwayat, invoice)
+  bool get pakaiPembayaranUts => widget.buku.id == 'rumah-lebah';
+
+  void bukaHalaman(Widget halaman) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => halaman),
+    );
+  }
+
   // Simulasi pembelian: buku masuk ke Buku Dimiliki
   Future<void> beliBuku() async {
+    if (pakaiPembayaranUts) {
+      bukaHalaman(const PembayaranPembelianPage());
+      return;
+    }
+
     if (await transaksiService.sudahDimiliki(widget.buku.id)) {
       tampilkanPesan('Buku ini sudah ada di Buku Dimiliki');
       return;
@@ -98,6 +111,11 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
   // Simulasi rental: buku masuk ke Rental Aktif selama lamaRental hari
   Future<void> rentalBuku() async {
+    if (pakaiPembayaranUts) {
+      bukaHalaman(const PembayaranRentalPage());
+      return;
+    }
+
     if (await transaksiService.sudahDimiliki(widget.buku.id)) {
       tampilkanPesan('Buku ini sudah kamu miliki, tidak perlu dirental');
       return;
@@ -138,34 +156,33 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
   // Kotak kecil berisi satu informasi buku, contoh: Tahun Terbit
   Widget infoBuku(String label, String isi) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-        decoration: BoxDecoration(
-          color: const Color(0xffF1F4FF),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Column(
-          children: [
-            Text(
-              // Data yang tidak ada di API tidak dikarang
-              isi.isEmpty ? 'Tidak tersedia' : isi,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: isi.isEmpty ? Colors.grey : Colors.black87,
-              ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xffF1F4FF),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          Text(
+            // Data yang tidak ada di API tidak dikarang
+            isi.isEmpty ? 'Tidak tersedia' : isi,
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: isi.isEmpty ? Colors.grey : Colors.black87,
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 11, color: Colors.grey),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
+          ),
+        ],
       ),
     );
   }
@@ -264,22 +281,28 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
                 const SizedBox(height: 20),
 
+                //Tahun dan Halaman pendek, jadi bersebelahan dengan tinggi yang sama.
+                //Kategori bisa panjang, jadi diberi baris sendiri selebar layar
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    infoBuku('Tahun Terbit', buku.tahun),
+                    Expanded(child: infoBuku('Tahun Terbit', buku.tahun)),
                     const SizedBox(width: 8),
-                    infoBuku('Halaman', buku.halaman),
-                    const SizedBox(width: 8),
-                    infoBuku('Kategori', buku.subjek),
+                    Expanded(child: infoBuku('Halaman', buku.halaman)),
                   ],
                 ),
+                const SizedBox(height: 8),
+                infoBuku('Kategori', buku.subjek),
 
                 const SizedBox(height: 20),
 
                 Row(
                   children: [
-                    tombol('Beli', const Color(0xff3164ff), beliBuku),
+                    tombol(
+                      // Harga hanya ada untuk Rumah Lebah (data UTS), buku lain tidak diberi harga
+                      pakaiPembayaranUts ? 'Beli Rp 53.625' : 'Beli',
+                      const Color(0xff3164ff),
+                      beliBuku,
+                    ),
                     const SizedBox(width: 12),
                     tombol('Rental $lamaRental Hari', const Color(0xff35ad78), rentalBuku),
                   ],

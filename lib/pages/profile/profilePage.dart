@@ -322,6 +322,19 @@ class _ProfilePageState extends State<ProfilePage> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
+                              const SizedBox(height: 4),
+                              //Tombol teks agar pengguna tahu foto profil bisa diganti
+                              InkWell(
+                                onTap: gantiFoto,
+                                child: const Text(
+                                  'Ganti foto profil',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xff4d7cff),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ],
