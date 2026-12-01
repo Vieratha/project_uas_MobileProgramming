@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../models/book.dart';
+import '../../services/book_service.dart';
 import '../../utils/ukuran_buku.dart';
 import '../../data/buku_lokal.dart';
 import '../home/homePage.dart';
@@ -33,6 +36,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
   @override
   void dispose() {
+    jedaKetik?.cancel();
     searchController.dispose();
     super.dispose();
   }
@@ -46,6 +50,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
   //Ini bagian untuk menutup search
   void tutupSearch() {
+    jedaKetik?.cancel();
     setState(() {
       searchAktif = false;
       searchController.clear();
@@ -64,6 +69,54 @@ class _ExplorationPageState extends State<ExplorationPage> {
     'Keuangan',
   ];
 
+  final BookService bookService = BookService();
+
+  //Query Open Library (Search API) untuk setiap kategori
+  final Map<String, String> queryKategori = {
+    'Semua': 'subject:bestsellers',
+    'Fiksi': 'subject:"literary fiction"',
+    'Komik': 'subject:comics',
+    'Pengembangan Diri': 'subject:"self-help"',
+    'Keuangan': 'subject:"personal finance"',
+  };
+
+  //Future disimpan di state agar request tidak diulang setiap build (PPT 11 slide 17)
+  late Future<List<Book>> bukuApi;
+  Future<List<Book>>? hasilCariApi;
+
+  //Timer untuk menunggu pengguna selesai mengetik sebelum mengirim request
+  Timer? jedaKetik;
+
+  @override
+  void initState() {
+    super.initState();
+    muatKategori();
+  }
+
+  void muatKategori() {
+    bukuApi = bookService.cariBuku(queryKategori[kategoriAktif]!);
+  }
+
+  void cariOnline(String keyword) {
+    if (!mounted) return;
+    setState(() {
+      hasilCariApi = keyword.trim().isEmpty
+          ? null
+          : bookService.cariBuku(keyword.trim());
+    });
+  }
+
+  //Buku API diubah ke bentuk Map agar bisa memakai card yang sudah ada
+  Map<String, String> bukuKeMap(Book buku) {
+    return {
+      'judul': buku.judul,
+      'penulis': buku.penulis,
+      'kategori': 'Open Library',
+      'gambar': buku.gambar,
+    };
+  }
+
+  //Data lokal di bawah ini hanya dipakai sebagai cadangan saat API gagal
   //Ini bagian untuk mengambil buku sesuai kategori yang dipilih
   List<Map<String, String>> bukuSesuaiKategori() {
     if (kategoriAktif == 'Semua') {
@@ -164,7 +217,15 @@ class _ExplorationPageState extends State<ExplorationPage> {
                               SystemMouseCursors.text,
                               onTap: mulaiSearch,
                               onChanged: (value) {
-                                setState(() {});
+                                setState(() {
+                                  hasilCariApi = null;
+                                });
+                                //Request dikirim 0,6 detik setelah pengguna berhenti mengetik
+                                jedaKetik?.cancel();
+                                jedaKetik = Timer(
+                                  const Duration(milliseconds: 600),
+                                  () => cariOnline(value),
+                                );
                               },
                               decoration: const InputDecoration(
                                 hintText: 'Cari buku...',
@@ -179,6 +240,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
                               searchController.text.isNotEmpty)
                             InkWell(
                               onTap: () {
+                                jedaKetik?.cancel();
                                 searchController.clear();
                                 setState(() {});
                               },
@@ -220,10 +282,29 @@ class _ExplorationPageState extends State<ExplorationPage> {
   }
 
   //Ini bagian tampilan utama Eksplorasi
+  //Sumber pola: PPT Pertemuan 11 (slide 17-19, FutureBuilder dengan kondisi loading, error, data)
   Widget tampilanEksplorasi() {
-    //Mungkin Anda Suka dan Buku Pilihan memakai daftar yang sama agar konsisten dengan kategori
-    final List<Map<String, String>> bukuKategori = bukuSesuaiKategori();
+    return FutureBuilder<List<Book>>(
+      future: bukuApi,
+      builder: (context, snapshot) {
+        final bool memuat =
+            snapshot.connectionState == ConnectionState.waiting;
+        //FutureBuilder masih menyimpan error lama saat memuat ulang, jadi dicek juga !memuat
+        final bool gagal = snapshot.hasError && !memuat;
 
+        //Mungkin Anda Suka dan Buku Pilihan memakai daftar yang sama agar konsisten dengan kategori
+        //Jika API gagal, dipakai data lokal sebagai cadangan
+        final List<Map<String, String>> bukuKategori = gagal
+            ? bukuSesuaiKategori()
+            : (snapshot.data ?? []).map(bukuKeMap).toList();
+
+        return isiEksplorasi(bukuKategori, memuat, gagal);
+      },
+    );
+  }
+
+  Widget isiEksplorasi(
+      List<Map<String, String>> bukuKategori, bool memuat, bool gagal) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         20,
@@ -248,7 +329,18 @@ class _ExplorationPageState extends State<ExplorationPage> {
           const SizedBox(height: 20),
           //Ini bagian daftar buku rekomendasi
           //Tinggi daftar = tinggi cover + ruang untuk judul, penulis, dan kategori
-          if (bukuKategori.isEmpty)
+          if (gagal)
+            pesanCadangan(() {
+              setState(() {
+                muatKategori();
+              });
+            }),
+          if (memuat)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (bukuKategori.isEmpty)
             kategoriKosong()
           else
             SizedBox(
@@ -296,7 +388,9 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
           const SizedBox(height: 15),
           //Buku Pilihan menampilkan maksimal 3 buku dari kategori yang dipilih
-          if (bukuKategori.isEmpty)
+          if (memuat)
+            const SizedBox()
+          else if (bukuKategori.isEmpty)
             kategoriKosong()
           else
             for (Map<String, String> buku in bukuKategori.take(3))
@@ -355,10 +449,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
       );
     }
 
-    //Ini bagian hasil pencarian
-    List<Map<String, String>> hasil =
-    hasilPencarian();
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         20,
@@ -409,42 +499,113 @@ class _ExplorationPageState extends State<ExplorationPage> {
           ),
 
           const SizedBox(height: 20),
-          //Ini bagian saat buku tidak ditemukan
-          if (hasil.isEmpty)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.only(top: 50),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.search_off,
-                      size: 60,
-                      color: Colors.grey,
-                    ),
+          //Ini bagian hasil pencarian dari Open Library
+          FutureBuilder<List<Book>>(
+            future: hasilCariApi,
+            builder: (context, snapshot) {
+              //Loading: request berjalan atau masih menunggu pengguna selesai mengetik
+              if (hasilCariApi == null ||
+                  snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.only(top: 50),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
 
-                    SizedBox(height: 15),
-                    Text(
-                      'Buku tidak ditemukan',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+              //Error: tampilkan hasil dari data lokal sebagai cadangan
+              List<Map<String, String>> hasil;
+              if (snapshot.hasError) {
+                hasil = hasilPencarian();
+              } else {
+                hasil = snapshot.data!.map(bukuKeMap).toList();
+              }
 
-          //Ini bagian daftar hasil pencarian
-          if (hasil.isNotEmpty)
-            Column(
-              children: [
-                for (int i = 0; i < hasil.length; i++)
-                  bukuListTile(hasil[i]),
-              ],
-            ),
+              return Column(
+                children: [
+                  if (snapshot.hasError)
+                    pesanCadangan(
+                      () => cariOnline(searchController.text),
+                    ),
+                  if (hasil.isEmpty) bukuTidakDitemukan(),
+                  for (Map<String, String> buku in hasil)
+                    bukuListTile(buku),
+                ],
+              );
+            },
+          ),
         ],
       ),
+    );
+  }
+
+  //Ini bagian saat buku tidak ditemukan
+  Widget bukuTidakDitemukan() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.only(top: 50),
+        child: Column(
+          children: [
+            Icon(
+              Icons.search_off,
+              size: 60,
+              color: Colors.grey,
+            ),
+
+            SizedBox(height: 15),
+            Text(
+              'Buku tidak ditemukan',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  //Pesan saat Open Library gagal, agar pengguna tahu buku yang tampil adalah data lokal
+  Widget pesanCadangan(VoidCallback cobaLagi) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 15),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xffFFF4E5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.wifi_off, color: Colors.orange),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Gagal memuat dari Open Library. Menampilkan data lokal.',
+              style: TextStyle(fontSize: 13),
+            ),
+          ),
+          TextButton(
+            onPressed: cobaLagi,
+            child: const Text('Coba Lagi'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  //Cover buku: buku API memakai link internet (dengan ikon jika kosong/gagal), buku lokal memakai assets
+  Widget gambarBuku(String gambar, double lebar, double tinggi) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: gambar.startsWith('images/')
+          ? Image.asset(
+              gambar,
+              width: lebar,
+              height: tinggi,
+              fit: BoxFit.cover,
+            )
+          : coverBuku(gambar, lebar, tinggi),
     );
   }
 
@@ -482,19 +643,10 @@ class _ExplorationPageState extends State<ExplorationPage> {
           CrossAxisAlignment.start,
           children: [
             //Ini bagian cover buku
-            Container(
-              width: lebarKartu(),
-              height: lebarKartu() / rasioCover,
-              decoration: BoxDecoration(
-                borderRadius:
-                BorderRadius.circular(12),
-                image: DecorationImage(
-                  image: AssetImage(
-                    buku['gambar']!,
-                  ),
-                  fit: BoxFit.cover,
-                ),
-              ),
+            gambarBuku(
+              buku['gambar']!,
+              lebarKartu(),
+              lebarKartu() / rasioCover,
             ),
 
             const SizedBox(height: 10),
@@ -545,8 +697,9 @@ class _ExplorationPageState extends State<ExplorationPage> {
   Widget pencarianPopuler(String teks) {
     return InkWell(
       onTap: () {
+        jedaKetik?.cancel();
         searchController.text = teks;
-        setState(() {});
+        cariOnline(teks);
       },
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
@@ -600,19 +753,10 @@ class _ExplorationPageState extends State<ExplorationPage> {
         child: Row(
           children: [
             //Ini bagian cover buku
-            Container(
-              width: 72,
-              height: 72 / rasioCover,
-              decoration: BoxDecoration(
-                borderRadius:
-                BorderRadius.circular(12),
-                image: DecorationImage(
-                  image: AssetImage(
-                    buku['gambar']!,
-                  ),
-                  fit: BoxFit.cover,
-                ),
-              ),
+            gambarBuku(
+              buku['gambar']!,
+              72,
+              72 / rasioCover,
             ),
 
             const SizedBox(width: 15),
@@ -662,10 +806,12 @@ class _ExplorationPageState extends State<ExplorationPage> {
     final bool aktif = kategoriAktif == nama;
 
     return InkWell(
-      //Memilih kategori lalu membangun ulang daftar buku
+      //Memilih kategori lalu memuat buku kategori tersebut dari API
       onTap: () {
+        if (kategoriAktif == nama) return;
         setState(() {
           kategoriAktif = nama;
+          muatKategori();
         });
       },
       splashColor: Colors.transparent,
