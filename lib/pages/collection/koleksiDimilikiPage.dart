@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../utils/ukuran_buku.dart';
+import '../../services/transaksi_service.dart';
+import 'daftar_buku_transaksi.dart';
 
 class KoleksiDimilikiPage extends StatelessWidget {
   const KoleksiDimilikiPage({super.key});
@@ -71,6 +73,12 @@ class KoleksiDimilikiPage extends StatelessWidget {
                           ),
 
                           const SizedBox(height: 14),
+
+                          //Ini bagian buku hasil simulasi Beli
+                          DaftarBukuTransaksi(
+                            daftar: TransaksiService().getDimiliki(),
+                            jarak: bookSpacing,
+                          ),
 
                           //Ini bagian Daftar Buku
                           BarisBuku(

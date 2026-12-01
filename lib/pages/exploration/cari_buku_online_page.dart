@@ -202,7 +202,7 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
   }
 }
 
-// Cover buku dari internet, memakai ikon buku jika cover tidak ada atau gagal dimuat
+// Cover buku dari internet atau assets, memakai ikon buku jika cover tidak ada atau gagal dimuat
 Widget coverBuku(String url, double lebar, double tinggi) {
   final Widget gambarKosong = Container(
     width: lebar,
@@ -213,6 +213,11 @@ Widget coverBuku(String url, double lebar, double tinggi) {
 
   if (url.isEmpty) {
     return gambarKosong;
+  }
+
+  // Buku lokal memakai gambar dari folder assets
+  if (url.startsWith('images/')) {
+    return Image.asset(url, width: lebar, height: tinggi, fit: BoxFit.cover);
   }
 
   return Image.network(

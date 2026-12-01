@@ -9,6 +9,7 @@ import '../home/homePage.dart';
 import '../collection/collectionPage.dart';
 import '../profile/profilePage.dart';
 import 'cari_buku_online_page.dart';
+import '../detail/detail_buku_page.dart';
 
 class ExplorationPage extends StatefulWidget {
   const ExplorationPage({super.key});
@@ -108,12 +109,8 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
   //Buku API diubah ke bentuk Map agar bisa memakai card yang sudah ada
   Map<String, String> bukuKeMap(Book buku) {
-    return {
-      'judul': buku.judul,
-      'penulis': buku.penulis,
-      'kategori': 'Open Library',
-      'gambar': buku.gambar,
-    };
+    //Baris kategori pada card menampilkan sumber data
+    return {...buku.keMap(), 'kategori': 'Open Library'};
   }
 
   //Data lokal di bawah ini hanya dipakai sebagai cadangan saat API gagal
@@ -594,18 +591,11 @@ class _ExplorationPageState extends State<ExplorationPage> {
     );
   }
 
-  //Cover buku: buku API memakai link internet (dengan ikon jika kosong/gagal), buku lokal memakai assets
+  //Cover buku dengan sudut membulat (coverBuku sudah menangani assets, internet, dan fallback)
   Widget gambarBuku(String gambar, double lebar, double tinggi) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: gambar.startsWith('images/')
-          ? Image.asset(
-              gambar,
-              width: lebar,
-              height: tinggi,
-              fit: BoxFit.cover,
-            )
-          : coverBuku(gambar, lebar, tinggi),
+      child: coverBuku(gambar, lebar, tinggi),
     );
   }
 
@@ -619,16 +609,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
   Widget kartuBuku(
       Map<String, String> buku) {
     return InkWell(
-      onTap: () {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(
-          SnackBar(
-            content: Text(
-              '${buku['judul']} dipilih',
-            ),
-          ),
-        );
-      },
+      onTap: () => bukaDetailBuku(context, buku),
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,
@@ -732,16 +713,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
   Widget bukuListTile(
       Map<String, String> buku) {
     return InkWell(
-      onTap: () {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(
-          SnackBar(
-            content: Text(
-              '${buku['judul']} dipilih',
-            ),
-          ),
-        );
-      },
+      onTap: () => bukaDetailBuku(context, buku),
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,

@@ -1,18 +1,127 @@
 import 'package:flutter/material.dart';
 import '../../models/book.dart';
+import '../../services/book_service.dart';
 import '../../services/database_service.dart';
+import '../../services/transaksi_service.dart';
+import '../../utils/ukuran_buku.dart';
 import '../exploration/cari_buku_online_page.dart';
+import 'detailRumahLebah.dart';
 
-// Halaman detail untuk buku hasil pencarian Open Library.
-class DetailBukuPage extends StatelessWidget {
+// Membuka halaman detail dari card buku (data Map dari Home, Eksplorasi, atau Lihat Semua)
+void bukaDetailBuku(BuildContext context, Map<String, String> buku) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      // Rumah Lebah tetap memakai halaman detail khusus dari UTS
+      builder: (context) => buku['id'] == 'rumah-lebah'
+          ? const DetailRumahLebah()
+          : DetailBukuPage(buku: Book.fromMap(buku)),
+    ),
+  );
+}
+
+// Halaman detail untuk buku dari Open Library maupun buku lokal.
+class DetailBukuPage extends StatefulWidget {
   final Book buku;
 
   const DetailBukuPage({super.key, required this.buku});
 
+  @override
+  State<DetailBukuPage> createState() => _DetailBukuPageState();
+}
+
+class _DetailBukuPageState extends State<DetailBukuPage> {
+  final TransaksiService transaksiService = TransaksiService();
+  late Future<String> deskripsi;
+
+  @override
+  void initState() {
+    super.initState();
+    deskripsi = ambilDeskripsi();
+  }
+
+  // Deskripsi lengkap tidak ikut di hasil pencarian, jadi diambil terpisah dari API.
+  // Jika tidak ada, dipakai kalimat pertama buku (jika ada)
+  Future<String> ambilDeskripsi() async {
+    final String dariApi = await BookService().ambilDeskripsi(widget.buku.id);
+    return dariApi.isNotEmpty ? dariApi : widget.buku.deskripsi;
+  }
+
+  void tampilkanPesan(String pesan) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(pesan)),
+    );
+  }
+
+  // Dialog konfirmasi, mengembalikan true jika pengguna menekan tombol setuju
+  Future<bool> konfirmasi(String judul, String isi, String tombol) async {
+    final bool? setuju = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(judul),
+          content: Text(isi),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(tombol),
+            ),
+          ],
+        );
+      },
+    );
+    return setuju == true;
+  }
+
+  // Simulasi pembelian: buku masuk ke Buku Dimiliki
+  Future<void> beliBuku() async {
+    if (await transaksiService.sudahDimiliki(widget.buku.id)) {
+      tampilkanPesan('Buku ini sudah ada di Buku Dimiliki');
+      return;
+    }
+
+    final bool setuju = await konfirmasi(
+      'Beli Buku',
+      'Beli "${widget.buku.judul}"?\n\nIni simulasi, tidak ada pembayaran sungguhan.',
+      'Beli',
+    );
+    if (!setuju) return;
+
+    await transaksiService.beli(widget.buku);
+    tampilkanPesan('Buku ditambahkan ke Buku Dimiliki');
+  }
+
+  // Simulasi rental: buku masuk ke Rental Aktif selama lamaRental hari
+  Future<void> rentalBuku() async {
+    if (await transaksiService.sudahDimiliki(widget.buku.id)) {
+      tampilkanPesan('Buku ini sudah kamu miliki, tidak perlu dirental');
+      return;
+    }
+    if (await transaksiService.sedangDirental(widget.buku.id)) {
+      tampilkanPesan('Buku ini sedang kamu rental');
+      return;
+    }
+
+    final bool setuju = await konfirmasi(
+      'Rental Buku',
+      'Rental "${widget.buku.judul}" selama $lamaRental hari?\n\nIni simulasi, tidak ada pembayaran sungguhan.',
+      'Rental',
+    );
+    if (!setuju) return;
+
+    await transaksiService.rental(widget.buku);
+    tampilkanPesan('Buku masuk ke Rental Aktif selama $lamaRental hari');
+  }
+
   Future<void> simpanKeKoleksi(BuildContext context) async {
     String pesan;
     try {
-      final bool berhasil = await DatabaseService().tambahKoleksi(buku);
+      final bool berhasil = await DatabaseService().tambahKoleksi(widget.buku);
       pesan = berhasil
           ? 'Buku disimpan ke koleksi'
           : 'Buku sudah ada di koleksi';
@@ -27,8 +136,67 @@ class DetailBukuPage extends StatelessWidget {
     );
   }
 
+  // Kotak kecil berisi satu informasi buku, contoh: Tahun Terbit
+  Widget infoBuku(String label, String isi) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xffF1F4FF),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          children: [
+            Text(
+              // Data yang tidak ada di API tidak dikarang
+              isi.isEmpty ? 'Tidak tersedia' : isi,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: isi.isEmpty ? Colors.grey : Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget tombol(String teks, Color warna, VoidCallback aksi) {
+    return Expanded(
+      child: SizedBox(
+        height: 42,
+        child: ElevatedButton(
+          onPressed: aksi,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: warna,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+          ),
+          child: Text(
+            teks,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final Book buku = widget.buku;
+    final bool dariApi = buku.id.startsWith('/works/');
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -45,93 +213,137 @@ class DetailBukuPage extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(22, 10, 22, 30),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: Center(
+          //Lebar isi dibatasi agar tetap rapi di layar lebar
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 700),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: coverBuku(buku.gambar, 110, 160),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: coverBuku(buku.gambar, 110, 110 / rasioCover),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            buku.judul,
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            buku.penulis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.black54,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            dariApi ? 'Sumber: Open Library' : 'Sumber: Koleksi Libra',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xff3164ff),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        buku.judul,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        buku.penulis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Sumber: Open Library',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xff3164ff),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
 
-            // Tombol Simpan ke Koleksi disembunyikan sementara,
-            // ubah visible menjadi true untuk menampilkan lagi
-            Visibility(
-              visible: false,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 46,
-                  child: ElevatedButton.icon(
-                    onPressed: () => simpanKeKoleksi(context),
-                    icon: const Icon(Icons.bookmark_add_outlined),
-                    label: const Text('Simpan ke Koleksi'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff3164ff),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                const SizedBox(height: 20),
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    infoBuku('Tahun Terbit', buku.tahun),
+                    const SizedBox(width: 8),
+                    infoBuku('Halaman', buku.halaman),
+                    const SizedBox(width: 8),
+                    infoBuku('Kategori', buku.subjek),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                Row(
+                  children: [
+                    tombol('Beli', const Color(0xff3164ff), beliBuku),
+                    const SizedBox(width: 12),
+                    tombol('Rental $lamaRental Hari', const Color(0xff35ad78), rentalBuku),
+                  ],
+                ),
+
+                // Tombol Simpan ke Koleksi disembunyikan sementara,
+                // ubah visible menjadi true untuk menampilkan lagi
+                Visibility(
+                  visible: false,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 20),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: () => simpanKeKoleksi(context),
+                        icon: const Icon(Icons.bookmark_add_outlined),
+                        label: const Text('Simpan ke Koleksi'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xff3164ff),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
 
-            const SizedBox(height: 25),
+                const SizedBox(height: 25),
 
-            const Text(
-              'Deskripsi',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+                const Text(
+                  'Tentang Buku Ini',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FutureBuilder<String>(
+                  future: deskripsi,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    final String teks = snapshot.data ?? '';
+                    return Text(
+                      teks.isEmpty ? 'Informasi tidak tersedia.' : teks,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: teks.isEmpty ? Colors.grey : Colors.black87,
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              buku.deskripsi,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.5,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

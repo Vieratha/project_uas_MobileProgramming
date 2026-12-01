@@ -9,8 +9,16 @@ class AkunService {
     await prefs.setString('nama', nama);
     await prefs.setString('email', email);
     await prefs.setString('password', password);
-    // Akun baru dimulai tanpa nomor HP dari akun sebelumnya
+    // Akun baru dimulai tanpa nomor HP dan foto dari akun sebelumnya
     await prefs.setString('nomor_handphone', '');
+    await prefs.remove('foto_profil');
+  }
+
+  // Foto profil disimpan sebagai teks base64 (gambar sudah diperkecil sebelum disimpan)
+  Future<String> getFoto() async => await prefs.getString('foto_profil') ?? '';
+
+  Future<void> simpanFoto(String fotoBase64) async {
+    await prefs.setString('foto_profil', fotoBase64);
   }
 
   // Nilai bisa null jika belum pernah disimpan, jadi diberi default ''

@@ -7,7 +7,11 @@ import '../exploration/explorationPage.dart';
 import '../collection/collectionPage.dart';
 import '../collection/koleksiDimilikiPage.dart';
 import '../collection/koleksiRentalPage.dart';
-import '../detail/detailRumahLebah.dart';
+import '../detail/detail_buku_page.dart';
+import '../exploration/cari_buku_online_page.dart';
+import '../../models/book.dart';
+import '../../services/book_service.dart';
+import 'lihat_semua_page.dart';
 import '../detail/bacaNovelPage.dart';
 import '../../services/akun_service.dart';
 
@@ -88,6 +92,22 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     muatNama();
+    muatBukuApi();
+  }
+
+  //Buku Populer tetap memakai data lokal karena berisi Rumah Lebah (detail, preview, dan pembayaran UTS)
+  //Section lain mengambil data dari Open Library, data lokal di atas menjadi cadangan
+  final BookService bookService = BookService();
+  late Future<List<Book>> rekomendasiApi;
+  late Future<List<Book>> bisnisApi;
+  late Future<List<Book>> sastraApi;
+  late Future<List<Book>> sepertiInjusticeApi;
+
+  void muatBukuApi() {
+    rekomendasiApi = bookService.cariBuku('subject:bestsellers');
+    bisnisApi = bookService.cariBuku('subject:business');
+    sastraApi = bookService.cariBuku('subject:"literary fiction"');
+    sepertiInjusticeApi = bookService.cariBuku('subject:superheroes');
   }
 
   // Nama sapaan diambil dari akun yang tersimpan saat signup
@@ -165,6 +185,7 @@ class _HomePageState extends State<HomePage> {
                           _BookSection(
                             title: 'Rekomendasi Untuk Kamu',
                             books: rekomendasi,
+                            bukuApi: rekomendasiApi,
                             showSeeAll: true,
                             isMobile: isMobile,
                             isTablet: isTablet,
@@ -174,6 +195,7 @@ class _HomePageState extends State<HomePage> {
                           _BookSection(
                             title: 'Bisnis & Investasi',
                             books: bisnis,
+                            bukuApi: bisnisApi,
                             showSeeAll: true,
                             isMobile: isMobile,
                             isTablet: isTablet,
@@ -183,6 +205,7 @@ class _HomePageState extends State<HomePage> {
                           _BookSection(
                             title: 'Sastra & Fiksi',
                             books: sastra,
+                            bukuApi: sastraApi,
                             showSeeAll: true,
                             isMobile: isMobile,
                             isTablet: isTablet,
@@ -192,6 +215,7 @@ class _HomePageState extends State<HomePage> {
                           _BookSection(
                             title: 'Lainnya seperti Injustice 2',
                             books: sepertiInjustice,
+                            bukuApi: sepertiInjusticeApi,
                             showSeeAll: true,
                             isMobile: isMobile,
                             isTablet: isTablet,
@@ -1159,7 +1183,10 @@ class _CollectionButton extends StatelessWidget {
 //Ini bagian dari section-section buku
 class _BookSection extends StatelessWidget {
   final String title;
+  //books = data lokal, dipakai langsung atau sebagai cadangan jika API gagal
   final List<Map<String, String>> books;
+  //bukuApi = request Open Library untuk section ini (null jika section memakai data lokal)
+  final Future<List<Book>>? bukuApi;
   final bool showSeeAll;
   final bool isMobile;
   final bool isTablet;
@@ -1167,6 +1194,7 @@ class _BookSection extends StatelessWidget {
   const _BookSection({
     required this.title,
     required this.books,
+    this.bukuApi,
     required this.showSeeAll,
     required this.isMobile,
     required this.isTablet,
@@ -1197,6 +1225,43 @@ class _BookSection extends StatelessWidget {
       lebarMaksCover,
     );
 
+    if (bukuApi == null) {
+      return isiSection(context, books, cardWidth, gap);
+    }
+
+    //Sumber pola: PPT Pertemuan 11 (slide 17-19, FutureBuilder: loading, error, data)
+    return FutureBuilder<List<Book>>(
+      future: bukuApi,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return isiSection(context, [], cardWidth, gap, memuat: true);
+        }
+
+        //API gagal atau kosong: pakai data lokal dan beri keterangan di judul
+        final List<Book> hasil = snapshot.data ?? [];
+        if (snapshot.hasError || hasil.isEmpty) {
+          return isiSection(context, books, cardWidth, gap, lokal: true);
+        }
+
+        //Home hanya menampilkan 4 buku, sisanya ada di Lihat Semua
+        return isiSection(
+          context,
+          hasil.take(4).map((buku) => buku.keMap()).toList(),
+          cardWidth,
+          gap,
+        );
+      },
+    );
+  }
+
+  Widget isiSection(
+      BuildContext context,
+      List<Map<String, String>> daftarBuku,
+      double cardWidth,
+      double gap, {
+      bool memuat = false,
+      bool lokal = false,
+      }) {
     return Column(
       crossAxisAlignment:
       CrossAxisAlignment.start,
@@ -1220,12 +1285,13 @@ class _BookSection extends StatelessWidget {
             if (showSeeAll)
               TextButton(
                 onPressed: () {
-                  ScaffoldMessenger.of(
+                  Navigator.push(
                     context,
-                  ).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Menampilkan semua buku di bagian $title',
+                    MaterialPageRoute(
+                      builder: (context) => LihatSemuaPage(
+                        judul: title,
+                        bukuApi: bukuApi,
+                        bukuLokal: books,
                       ),
                     ),
                   );
@@ -1247,13 +1313,26 @@ class _BookSection extends StatelessWidget {
           ],
         ),
 
+        //Keterangan agar pengguna tahu buku yang tampil bukan hasil API
+        if (lokal)
+          const Text(
+            'Gagal memuat dari Open Library, menampilkan data lokal',
+            style: TextStyle(fontSize: 11, color: Colors.grey),
+          ),
+
         const SizedBox(height: 7),
+        if (memuat)
+          SizedBox(
+            height: cardWidth / rasioCover + 30,
+            child: const Center(child: CircularProgressIndicator()),
+          )
+        else
         Row(
           crossAxisAlignment:
           CrossAxisAlignment.start,
           children: [
             for (int i = 0;
-            i < books.length;
+            i < daftarBuku.length;
             i++)
               //Flexible agar lebar buku mengikuti cardWidth, tidak dipaksa memenuhi layar
               Flexible(
@@ -1263,17 +1342,12 @@ class _BookSection extends StatelessWidget {
                         ? 0
                         : gap / 2,
                     right: i ==
-                        books.length - 1
+                        daftarBuku.length - 1
                         ? 0
                         : gap / 2,
                   ),
                   child: _BookCard(
-                    judul:
-                    books[i]['judul']!,
-                    penulis:
-                    books[i]['penulis']!,
-                    gambar:
-                    books[i]['gambar']!,
+                    buku: daftarBuku[i],
                     width: cardWidth,
                     isMobile: isMobile,
                   ),
@@ -1289,22 +1363,21 @@ class _BookSection extends StatelessWidget {
 //Ini bagian book card yg membungkus buku
 class _BookCard
     extends StatelessWidget {
-  final String judul;
-  final String penulis;
-  final String gambar;
+  final Map<String, String> buku;
   final double width;
   final bool isMobile;
 
   const _BookCard({
-    required this.judul,
-    required this.penulis,
-    required this.gambar,
+    required this.buku,
     required this.width,
     required this.isMobile,
   });
 
   @override
   Widget build(BuildContext context) {
+    final String judul = buku['judul']!;
+    final String penulis = buku['penulis']!;
+    final String gambar = buku['gambar']!;
     final double imageHeight =
         width / rasioCover;
 
@@ -1313,23 +1386,8 @@ class _BookCard
       cursor: SystemMouseCursors.click,
 
       child: GestureDetector(
-        onTap: () {
-          if (judul == 'Rumah Lebah') {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                const DetailRumahLebah(),
-              ),
-            );
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('$judul dipilih'),
-              ),
-            );
-          }
-        },
+        //Semua buku membuka Detail Buku (Rumah Lebah tetap ke halaman UTS-nya)
+        onTap: () => bukaDetailBuku(context, buku),
 
         child: SizedBox(
           width: width,
@@ -1355,12 +1413,8 @@ class _BookCard
                 child: ClipRRect(
                   borderRadius:
                   BorderRadius.circular(7),
-                  child: Image.asset(
-                    gambar,
-                    width: width,
-                    height: imageHeight,
-                    fit: BoxFit.cover,
-                  ),
+                  //coverBuku menangani cover assets dan cover dari internet
+                  child: coverBuku(gambar, width, imageHeight),
                 ),
               ),
 

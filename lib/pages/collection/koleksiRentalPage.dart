@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../utils/ukuran_buku.dart';
+import '../../services/transaksi_service.dart';
+import 'daftar_buku_transaksi.dart';
 
 class KoleksiRentalPage extends StatelessWidget {
   const KoleksiRentalPage({super.key});
@@ -71,6 +73,13 @@ class KoleksiRentalPage extends StatelessWidget {
                           ),
 
                           const SizedBox(height: 14),
+
+                          //Ini bagian buku hasil simulasi Rental yang masih aktif
+                          DaftarBukuTransaksi(
+                            daftar: TransaksiService().getRentalAktif(),
+                            jarak: bookSpacing,
+                            rental: true,
+                          ),
 
                           //Ini bagian Daftar Buku Rental
                           BarisBuku(

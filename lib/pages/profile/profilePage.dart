@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../home/homePage.dart';
 import '../exploration/explorationPage.dart';
 import 'informasiAkunPage.dart';
@@ -7,6 +9,7 @@ import 'riwayatPembelianPage.dart';
 import 'pusatBantuanPage.dart';
 import '../collection/collectionPage.dart';
 import '../../services/akun_service.dart';
+import '../../services/transaksi_service.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -23,6 +26,10 @@ class _ProfilePageState extends State<ProfilePage> {
   String nama = '';
   String email = '';
   String nomorHandphone = '';
+  String fotoProfil = '';
+  //Jumlah buku = buku bawaan Koleksi (4 dimiliki, 3 rental) + hasil simulasi Beli/Rental
+  int jumlahDimiliki = 4;
+  int jumlahRental = 3;
 
   @override
   void initState() {
@@ -35,6 +42,9 @@ class _ProfilePageState extends State<ProfilePage> {
     final String namaTersimpan = await akunService.getNama();
     final String emailTersimpan = await akunService.getEmail();
     final String nomorTersimpan = await akunService.getNomorHandphone();
+    final String fotoTersimpan = await akunService.getFoto();
+    final int dimilikiBaru = (await TransaksiService().getDimiliki()).length;
+    final int rentalBaru = (await TransaksiService().getRentalAktif()).length;
 
     if (!mounted) return;
 
@@ -42,6 +52,30 @@ class _ProfilePageState extends State<ProfilePage> {
       nama = namaTersimpan;
       email = emailTersimpan;
       nomorHandphone = nomorTersimpan;
+      fotoProfil = fotoTersimpan;
+      jumlahDimiliki = 4 + dimilikiBaru;
+      jumlahRental = 3 + rentalBaru;
+    });
+  }
+
+  // Memilih foto dari galeri/file lalu menyimpannya di perangkat (tidak diupload ke server)
+  // Package image_picker dipakai karena Flutter tidak punya pemilih gambar bawaan
+  Future<void> gantiFoto() async {
+    // Gambar diperkecil agar teks base64 tidak terlalu besar untuk SharedPreferences
+    final XFile? foto = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 400,
+      maxHeight: 400,
+      imageQuality: 70,
+    );
+    if (foto == null) return;
+
+    final String data = base64Encode(await foto.readAsBytes());
+    await akunService.simpanFoto(data);
+
+    if (!mounted) return;
+    setState(() {
+      fotoProfil = data;
     });
   }
 
@@ -212,8 +246,10 @@ class _ProfilePageState extends State<ProfilePage> {
                     children: [
                       Row(
                         children: [
-                          //Ini bagian Foto Profil
-                          Stack(
+                          //Ini bagian Foto Profil, ditekan untuk mengganti foto
+                          GestureDetector(
+                            onTap: gantiFoto,
+                            child: Stack(
                             clipBehavior: Clip.none,
                             children: [
                               Container(
@@ -224,7 +260,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                   color: Colors.grey,
                                 ),
                                 child: ClipOval(
-                                  child: Image.asset(
+                                  child: fotoProfil.isNotEmpty
+                                      ? Image.memory(
+                                          base64Decode(fotoProfil),
+                                          fit: BoxFit.cover,
+                                        )
+                                      : Image.asset(
                                     'images/assets/uriel.png',
                                     fit: BoxFit.cover,
                                     errorBuilder:
@@ -258,6 +299,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                               ),
                             ],
+                          ),
                           ),
 
                           const SizedBox(width: 12),
@@ -299,9 +341,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                   size: 30,
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
-                                  '4',
-                                  style: TextStyle(
+                                Text(
+                                  '$jumlahDimiliki',
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -332,9 +374,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                   size: 30,
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
-                                  '3',
-                                  style: TextStyle(
+                                Text(
+                                  '$jumlahRental',
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),

@@ -6,6 +6,8 @@ import 'koleksiDimilikiPage.dart';
 import 'koleksiRentalPage.dart';
 import 'koleksi_saya_page.dart';
 import '../../utils/ukuran_buku.dart';
+import '../../services/transaksi_service.dart';
+import 'daftar_buku_transaksi.dart';
 
 class KoleksiPage extends StatelessWidget {
   const KoleksiPage({super.key});
@@ -230,6 +232,13 @@ class KoleksiPage extends StatelessWidget {
             ),
             child: Column(
               children: [
+                //Ini bagian buku hasil simulasi Beli (maksimal 4 terbaru)
+                DaftarBukuTransaksi(
+                  daftar: TransaksiService().getDimiliki(),
+                  jarak: bookSpacing,
+                  batas: 4,
+                ),
+
                 //Ini bagian Daftar Buku Dimiliki
                 //Ini bagian Daftar Buku Dimiliki
                 BarisBuku(
@@ -305,14 +314,20 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    const Expanded(
-                      child: Text(
-                        'Total 4 Buku',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xff005dff),
-                          fontWeight: FontWeight.bold,
-                        ),
+                    //Total = 4 buku bawaan + buku hasil simulasi Beli
+                    Expanded(
+                      child: FutureBuilder<List<Map<String, String>>>(
+                        future: TransaksiService().getDimiliki(),
+                        builder: (context, snapshot) {
+                          return Text(
+                            'Total ${4 + (snapshot.data?.length ?? 0)} Buku',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xff005dff),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        },
                       ),
                     ),
 
@@ -447,6 +462,14 @@ class KoleksiPage extends StatelessWidget {
             ),
             child: Column(
               children: [
+                //Ini bagian buku hasil simulasi Rental (maksimal 4 terbaru)
+                DaftarBukuTransaksi(
+                  daftar: TransaksiService().getRentalAktif(),
+                  jarak: bookSpacing,
+                  rental: true,
+                  batas: 4,
+                ),
+
                 //Ini bagian Daftar Buku Rental
                 //Ini bagian Daftar Buku Rental
                 BarisBuku(
@@ -517,14 +540,20 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    const Expanded(
-                      child: Text(
-                        'Total 3 Buku Rental',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xff00aa74),
-                          fontWeight: FontWeight.bold,
-                        ),
+                    //Total = 3 buku rental bawaan + rental hasil simulasi yang masih aktif
+                    Expanded(
+                      child: FutureBuilder<List<Map<String, String>>>(
+                        future: TransaksiService().getRentalAktif(),
+                        builder: (context, snapshot) {
+                          return Text(
+                            'Total ${3 + (snapshot.data?.length ?? 0)} Buku Rental',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xff00aa74),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        },
                       ),
                     ),
 
