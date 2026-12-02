@@ -123,10 +123,15 @@ class DaftarBukuTransaksi extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                '${sisaHariRental(buku, DateTime.now())} Hari Lagi',
-                style: const TextStyle(
+                // Rental yang belum dimulai menampilkan tanggal mulainya
+                statusRental(buku, DateTime.now()) == 'Akan Dimulai'
+                    ? 'Mulai ${formatTanggal(buku['tanggalMulai']!)}'
+                    : '${sisaHariRental(buku, DateTime.now())} Hari Lagi',
+                style: TextStyle(
                   fontSize: 9,
-                  color: Color(0xff35ad78),
+                  color: statusRental(buku, DateTime.now()) == 'Akan Dimulai'
+                      ? Colors.orange
+                      : const Color(0xff35ad78),
                   fontWeight: FontWeight.bold,
                 ),
               ),

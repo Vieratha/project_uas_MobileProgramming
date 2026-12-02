@@ -77,12 +77,48 @@ class KoleksiRentalPage extends StatelessWidget {
 
                           const SizedBox(height: 14),
 
-                          //Ini bagian Daftar Buku Rental (hasil simulasi Rental yang masih aktif)
+                          //Ini bagian Daftar Buku Rental yang sedang berjalan
                           DaftarBukuTransaksi(
                             daftar: TransaksiService().getRentalAktif(),
                             jarak: bookSpacing,
                             rental: true,
                             pesanKosong: 'Kamu belum memiliki rental aktif.',
+                          ),
+
+                          //Ini bagian Rental yang tanggal mulainya belum tiba (hanya tampil jika ada)
+                          FutureBuilder<List<Map<String, String>>>(
+                            future: TransaksiService().getRentalTerjadwal(),
+                            builder: (context, snapshot) {
+                              final List<Map<String, String>> terjadwal =
+                                  snapshot.data ?? [];
+                              if (terjadwal.isEmpty) {
+                                return const SizedBox();
+                              }
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 10),
+                                  const Text(
+                                    'Akan Dimulai',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const Text(
+                                    'Rental sudah dibayar dan akan aktif pada tanggal mulai.',
+                                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  DaftarBukuTransaksi(
+                                    daftar: Future.value(terjadwal),
+                                    jarak: bookSpacing,
+                                    rental: true,
+                                    pesanKosong: '',
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),

@@ -51,7 +51,7 @@ class LihatSemuaPage extends StatelessWidget {
                       const Padding(
                         padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
                         child: Text(
-                          'Gagal memuat dari Open Library. Menampilkan data lokal.',
+                          'Koneksi bermasalah. Menampilkan koleksi bawaan Libra.',
                           style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                       ),

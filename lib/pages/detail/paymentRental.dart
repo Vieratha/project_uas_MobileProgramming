@@ -344,12 +344,6 @@ class _PembayaranRentalPageState
                         : widget.buku.subjek,
                   ),
 
-                  const SizedBox(height: 8),
-
-                  pilihanBuku(
-                    'Kategori Harga',
-                    kategoriHarga(widget.buku.subjek),
-                  ),
 
                   const SizedBox(height: 15),
 
@@ -481,14 +475,6 @@ class _PembayaranRentalPageState
                           color: Color(0xff3164ff),
                         ),
                       ),
-                    ),
-                  ),
-
-                  const Text(
-                    'Harga simulasi aplikasi, berubah sesuai durasi',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey,
                     ),
                   ),
 
@@ -955,8 +941,7 @@ class _PembayaranRentalPageState
           content: Text(
             'Rental "${widget.buku.judul}" selama $durasiRental '
             'mulai ${formatTanggal(tanggalRental!)}.\n'
-            'Total ${teksHargaRental()} dengan $metodePembayaran.\n\n'
-            'Ini pembayaran simulasi.',
+            'Total ${teksHargaRental()} dengan $metodePembayaran.',
           ),
           actions: [
             TextButton(
@@ -1078,7 +1063,8 @@ class _PembayaranRentalPageState
 
               //Ini bagian Keterangan Berhasil
               Text(
-                'Rental ${widget.buku.judul} berhasil dilakukan menggunakan $metodePembayaran.',
+                'Rental ${widget.buku.judul} berhasil dilakukan menggunakan $metodePembayaran.'
+                '${statusRental(transaksi, DateTime.now()) == 'Akan Dimulai' ? '\nRental akan aktif mulai ${formatTanggal(tanggalRental!)}.' : ''}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 11,

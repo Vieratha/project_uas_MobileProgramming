@@ -244,26 +244,11 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
                 Row(
                   children: [
-                    tombol(
-                      // Harga E-Book dan Buku Fisik ada di keterangan di bawah tombol
-                      'Beli',
-                      const Color(0xff3164ff),
-                      beliBuku,
-                    ),
+                    // Harga baru ditampilkan di halaman pembayaran (sesuai akses / durasi)
+                    tombol('Beli', const Color(0xff3164ff), beliBuku),
                     const SizedBox(width: 12),
                     tombol('Rental', const Color(0xff35ad78), rentalBuku),
                   ],
-                ),
-                const SizedBox(height: 6),
-                // Harga bukan harga toko sungguhan, ditentukan dari kategori genre buku
-                Text(
-                  'Harga simulasi aplikasi · ${kategoriHarga(buku.subjek)}\n'
-                  'Beli: ${formatRupiah(hargaBeli(buku.subjek, 'E-Book'))} (E-Book) · '
-                  '${formatRupiah(hargaBeli(buku.subjek, 'Buku Fisik'))} (Buku Fisik)\n'
-                  'Rental:${formatRupiah(hargaRental(buku.subjek, 7))} (7 hari) · '
-                  '${formatRupiah(hargaRental(buku.subjek, 14))} (14 hari) · '
-                  '${formatRupiah(hargaRental(buku.subjek, 30))} (30 hari)',
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
 
                 // Tombol Simpan ke Koleksi disembunyikan sementara,

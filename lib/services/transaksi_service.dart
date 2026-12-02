@@ -293,6 +293,16 @@ class TransaksiService {
     }).toList();
   }
 
+  // Rental yang sudah dibayar tetapi tanggal mulainya belum tiba.
+  // Ditampilkan terpisah dari Rental Aktif agar tidak dianggap hilang.
+  Future<List<Map<String, String>>> getRentalTerjadwal() async {
+    final List<Map<String, String>> semua = await getSemua();
+    return semua.where((transaksi) {
+      return transaksi['jenis'] == 'rental' &&
+          statusRental(transaksi, DateTime.now()) == 'Akan Dimulai';
+    }).toList();
+  }
+
   Future<bool> sudahDimiliki(String idBuku) async {
     final List<Map<String, String>> daftar = await getDimiliki();
     return daftar.any((buku) => buku['id'] == idBuku);

@@ -585,7 +585,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
           const SizedBox(width: 10),
           const Expanded(
             child: Text(
-              'Gagal memuat dari Open Library. Menampilkan data lokal.',
+              'Koneksi bermasalah. Menampilkan koleksi bawaan Libra.',
               style: TextStyle(fontSize: 13),
             ),
           ),

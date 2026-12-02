@@ -225,9 +225,9 @@ class _TransactionCard extends StatelessWidget {
                       ),
                       child: Text(
                         // Sama seperti Riwayat Rental: jenis • detail (akses)
-                        dataImpor
-                            ? 'Pembelian • data lama'
-                            : 'Pembelian • ${transaksi['akses'] ?? '-'}',
+                        (transaksi['akses'] ?? '').isEmpty
+                            ? 'Pembelian'
+                            : 'Pembelian • ${transaksi['akses']}',
                         style: const TextStyle(
                           fontSize: 9,
                           color: Colors.deepPurple,

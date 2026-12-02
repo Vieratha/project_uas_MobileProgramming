@@ -14,6 +14,7 @@ import '../../services/book_service.dart';
 import 'lihat_semua_page.dart';
 import '../detail/bacaNovelPage.dart';
 import '../../services/akun_service.dart';
+import '../../services/transaksi_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -85,6 +86,48 @@ class _HomePageState extends State<HomePage> {
     'injustice-2',
     'guardians',
   ]);
+
+  // Subject Open Library untuk setiap kategori Home.
+  // Teknologi memakai 'computers' karena 'technology' banyak berisi novel.
+  final Map<String, String> subjectKategori = {
+    'Fiksi': 'subject:fiction',
+    'Non-Fiksi': 'subject:nonfiction',
+    'Bisnis': 'subject:business',
+    'Teknologi': 'subject:computers',
+    'Pendidikan': 'subject:education',
+  };
+
+  // Request kategori disimpan agar tidak memanggil API lagi saat kategori dipilih ulang
+  final Map<String, Future<List<Book>>> bukuKategori = {};
+
+  Future<List<Book>> ambilBukuKategori(String nama) {
+    return bukuKategori.putIfAbsent(nama, () {
+      final Future<List<Book>> permintaan =
+          bookService.cariBuku(subjectKategori[nama]!);
+      // Jika gagal, hapus dari simpanan agar dicoba lagi saat kategori dipilih ulang
+      permintaan.catchError((e) {
+        bukuKategori.remove(nama);
+        return <Book>[];
+      });
+      return permintaan;
+    });
+  }
+
+  // Cadangan jika API gagal: buku lokal yang genrenya cocok dengan kategori.
+  // Teknologi dan Pendidikan tidak punya buku lokal, jadi hasilnya kosong (tidak dikarang).
+  List<Map<String, String>> bukuLokalKategori(String nama) {
+    return semuaBukuLokal.where((buku) {
+      final String genre = buku['kategori'] ?? '';
+      if (nama == 'Fiksi') return genre.contains('Fiksi');
+      if (nama == 'Bisnis') {
+        return genre.contains('Bisnis') || genre.contains('Keuangan');
+      }
+      if (nama == 'Non-Fiksi') {
+        return genre.isNotEmpty && !genre.contains('Fiksi') && genre != 'Komik';
+      }
+      return false;
+    }).toList();
+  }
 
   String namaUser = '';
 
@@ -172,6 +215,25 @@ class _HomePageState extends State<HomePage> {
                             isMobile,
                           ),
 
+                          // Jika kategori dipilih, hanya buku kategori itu yang ditampilkan
+                          if (selectedCategory != null) ...[
+                            const SizedBox(height: 25),
+                            _BookSection(
+                              // Key berbeda per kategori agar FutureBuilder memuat ulang
+                              key: ValueKey(selectedCategory),
+                              title: 'Kategori $selectedCategory',
+                              books: bukuLokalKategori(selectedCategory!),
+                              bukuApi: ambilBukuKategori(selectedCategory!),
+                              showSeeAll: true,
+                              isMobile: isMobile,
+                              isTablet: isTablet,
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Ketuk kategori yang sama untuk kembali ke semua buku.',
+                              style: TextStyle(fontSize: 11, color: Colors.grey),
+                            ),
+                          ] else ...[
                           const SizedBox(height: 25),
                           _BookSection(
                             title: '🔥 Buku Populer',
@@ -220,6 +282,7 @@ class _HomePageState extends State<HomePage> {
                             isMobile: isMobile,
                             isTablet: isTablet,
                           ),
+                          ],
 
                           const SizedBox(height: 20),
                         ],
@@ -640,10 +703,13 @@ class _HomePageState extends State<HomePage> {
                     selected:
                     selectedCategory ==
                         kategori[i]['nama'],
+                    // Ketuk kategori aktif sekali lagi untuk kembali ke semua buku
                     onTap: () {
                       setState(() {
                         selectedCategory =
-                        kategori[i]['nama'];
+                        selectedCategory == kategori[i]['nama']
+                            ? null
+                            : kategori[i]['nama'];
                       });
                     },
                   ),
@@ -845,10 +911,18 @@ class _CategoryItem extends StatelessWidget {
   }
 }
 
-//Ini bagian dari Rental Aktif yang berisi tentang rental yang ada dan masih terdapat sisa waktu
-class _RentalCard
-    extends StatelessWidget {
+//Ini bagian dari Rental Aktif, berisi rental yang sedang berjalan dari riwayat_transaksi
+class _RentalCard extends StatefulWidget {
   const _RentalCard();
+
+  @override
+  State<_RentalCard> createState() => _RentalCardState();
+}
+
+class _RentalCardState extends State<_RentalCard> {
+  // Dibaca sekali saat Home dibuka, agar tidak memuat ulang setiap kategori diganti
+  final Future<List<Map<String, String>>> rentalAktif =
+      TransaksiService().getRentalAktif();
 
   @override
   Widget build(BuildContext context) {
@@ -912,120 +986,127 @@ class _RentalCard
 
           const SizedBox(height: 1),
           Expanded(
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius:
-                  BorderRadius.circular(6),
-                  child: Image.asset(
-                    'images/assets/letthemtheory.jpg',
-                    width: 80,
-                    height: 115,
-                    fit: BoxFit.cover,
-                  ),
-                ),
+            child: FutureBuilder<List<Map<String, String>>>(
+              future: rentalAktif,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SizedBox();
+                }
 
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Container(
-                    height: 115,
-                    padding:
-                    const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color:
-                      const Color(0xfff5fef0),
+                final List<Map<String, String>> daftar = snapshot.data ?? [];
+                if (daftar.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'Belum ada rental aktif.',
+                      style: TextStyle(fontSize: 13, color: Colors.black54),
+                    ),
+                  );
+                }
+
+                // Rental terbaru ditampilkan di kartu ini
+                final Map<String, String> buku = daftar.first;
+                return Row(
+                  children: [
+                    ClipRRect(
                       borderRadius:
                       BorderRadius.circular(6),
+                      child: coverBuku(buku['gambar'] ?? '', 80, 115),
                     ),
-                    child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'The Let Them Theory',
-                          maxLines: 1,
-                          overflow:
-                          TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight:
-                            FontWeight.bold,
-                          ),
-                        ),
 
-                        const Text(
-                          'Mel Robbins',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color:
-                            Colors.black54,
-                          ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Container(
+                        height: 115,
+                        padding:
+                        const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color:
+                          const Color(0xfff5fef0),
+                          borderRadius:
+                          BorderRadius.circular(6),
                         ),
-
-                        const SizedBox(height: 5),
-                        const Text(
-                          '⏱  5 Hari',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight:
-                            FontWeight.bold,
-                          ),
-                        ),
-
-                        const Spacer(),
-                        SizedBox(
-                          width:
-                          double.infinity,
-                          height: 29,
-                          child:
-                          ElevatedButton(
-                            onPressed: () {
-                              ScaffoldMessenger
-                                  .of(
-                                context,
-                              ).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Membuka The Let Them Theory',
-                                  ),
-                                ),
-                              );
-                            },
-                            style:
-                            ElevatedButton
-                                .styleFrom(
-                              backgroundColor:
-                              const Color(
-                                0xff5e9d82,
-                              ),
-                              foregroundColor:
-                              Colors.white,
-                              padding:
-                              EdgeInsets.zero,
-                              shape:
-                              RoundedRectangleBorder(
-                                borderRadius:
-                                BorderRadius
-                                    .circular(
-                                  7,
-                                ),
-                              ),
-                            ),
-                            child: const Text(
-                              'Baca Sekarang',
-                              style: TextStyle(
-                                fontSize: 12,
+                        child: Column(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              buku['judul'] ?? '',
+                              maxLines: 1,
+                              overflow:
+                              TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
                                 fontWeight:
                                 FontWeight.bold,
                               ),
                             ),
-                          ),
+
+                            Text(
+                              buku['penulis'] ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color:
+                                Colors.black54,
+                              ),
+                            ),
+
+                            const SizedBox(height: 5),
+                            Text(
+                              '⏱  ${sisaHariRental(buku, DateTime.now())} Hari lagi',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight:
+                                FontWeight.bold,
+                              ),
+                            ),
+
+                            const Spacer(),
+                            SizedBox(
+                              width:
+                              double.infinity,
+                              height: 29,
+                              child:
+                              ElevatedButton(
+                                onPressed: () => bukaDetailBuku(context, buku),
+                                style:
+                                ElevatedButton
+                                    .styleFrom(
+                                  backgroundColor:
+                                  const Color(
+                                    0xff5e9d82,
+                                  ),
+                                  foregroundColor:
+                                  Colors.white,
+                                  padding:
+                                  EdgeInsets.zero,
+                                  shape:
+                                  RoundedRectangleBorder(
+                                    borderRadius:
+                                    BorderRadius
+                                        .circular(
+                                      7,
+                                    ),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Lihat Buku',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight:
+                                    FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -1192,6 +1273,7 @@ class _BookSection extends StatelessWidget {
   final bool isTablet;
 
   const _BookSection({
+    super.key,
     required this.title,
     required this.books,
     this.bukuApi,
@@ -1316,7 +1398,7 @@ class _BookSection extends StatelessWidget {
         //Keterangan agar pengguna tahu buku yang tampil bukan hasil API
         if (lokal)
           const Text(
-            'Gagal memuat dari Open Library, menampilkan data lokal',
+            'Koneksi bermasalah. Menampilkan koleksi bawaan Libra.',
             style: TextStyle(fontSize: 11, color: Colors.grey),
           ),
 
@@ -1325,6 +1407,17 @@ class _BookSection extends StatelessWidget {
           SizedBox(
             height: cardWidth / rasioCover + 30,
             child: const Center(child: CircularProgressIndicator()),
+          )
+        else if (daftarBuku.isEmpty)
+          // Contoh: kategori Teknologi saat API gagal, tidak ada buku lokal yang cocok
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'Belum ada buku yang dapat ditampilkan.',
+                style: TextStyle(fontSize: 13, color: Colors.grey),
+              ),
+            ),
           )
         else
         Row(

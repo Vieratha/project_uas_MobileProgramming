@@ -440,13 +440,20 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    //Total rental hasil simulasi Rental yang masih aktif
+                    //Total rental aktif, ditambah jumlah rental yang akan dimulai (jika ada)
                     Expanded(
-                      child: FutureBuilder<List<Map<String, String>>>(
-                        future: TransaksiService().getRentalAktif(),
+                      child: FutureBuilder<List<List<Map<String, String>>>>(
+                        future: Future.wait([
+                          TransaksiService().getRentalAktif(),
+                          TransaksiService().getRentalTerjadwal(),
+                        ]),
                         builder: (context, snapshot) {
+                          final int aktif = snapshot.data?[0].length ?? 0;
+                          final int terjadwal = snapshot.data?[1].length ?? 0;
                           return Text(
-                            'Total ${snapshot.data?.length ?? 0} Buku Rental',
+                            terjadwal == 0
+                                ? 'Total $aktif Buku Rental'
+                                : 'Total $aktif Buku Rental · $terjadwal akan dimulai',
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color(0xff00aa74),

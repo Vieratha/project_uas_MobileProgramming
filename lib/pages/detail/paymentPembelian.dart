@@ -219,13 +219,6 @@ class _PembayaranPembelianPageState
                               ),
                             ),
 
-                            const Text(
-                              'Harga simulasi aplikasi',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.grey,
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -361,12 +354,6 @@ class _PembayaranPembelianPageState
                         : widget.buku.subjek,
                   ),
 
-                  const SizedBox(height: 8),
-
-                  pilihanBuku(
-                    'Kategori Harga',
-                    kategoriHarga(widget.buku.subjek),
-                  ),
 
                   const SizedBox(height: 15),
 
@@ -564,16 +551,6 @@ class _PembayaranPembelianPageState
                           ],
                         ),
 
-                        const SizedBox(height: 4),
-
-                        const Text(
-                          'Harga simulasi aplikasi, bukan pembayaran sungguhan.',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Colors.grey,
-                          ),
-                        ),
-
                         const SizedBox(height: 14),
 
                         //Ini bagian Tombol Lanjut
@@ -656,8 +633,7 @@ class _PembayaranPembelianPageState
           title: const Text('Konfirmasi Pembayaran'),
           content: Text(
             'Beli "${widget.buku.judul}" ($namaAkses).\n'
-            'Total ${formatRupiah(harga)} dengan $metodePembayaran.\n\n'
-            'Ini pembayaran simulasi.',
+            'Total ${formatRupiah(harga)} dengan $metodePembayaran.',
           ),
           actions: [
             TextButton(
