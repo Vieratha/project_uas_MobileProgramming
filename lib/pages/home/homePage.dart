@@ -13,6 +13,7 @@ import '../../models/book.dart';
 import '../../services/book_service.dart';
 import 'lihat_semua_page.dart';
 import '../detail/bacaNovelPage.dart';
+import '../../data/isi_bacaan.dart';
 import '../../services/akun_service.dart';
 import '../../services/transaksi_service.dart';
 
@@ -131,11 +132,90 @@ class _HomePageState extends State<HomePage> {
 
   String namaUser = '';
 
+  // Buku terakhir yang dibaca (null jika belum pernah membaca)
+  Map<String, String>? bukuTerakhir;
+
   @override
   void initState() {
     super.initState();
     muatNama();
     muatBukuApi();
+    muatProgres();
+    // Kartu Lanjutkan Membaca dimuat ulang setiap ada progres baru yang disimpan
+    progresBerubah.addListener(muatProgres);
+  }
+
+  @override
+  void dispose() {
+    progresBerubah.removeListener(muatProgres);
+    super.dispose();
+  }
+
+  Future<void> muatProgres() async {
+    final Map<String, String>? data = await ambilProgresTerakhir();
+    if (!mounted) return;
+    setState(() {
+      bukuTerakhir = data;
+    });
+  }
+
+  void bukaBacaan(Map<String, String> data) {
+    // Halaman baca sendiri yang membuka bab terakhir dari progres yang tersimpan
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BacaNovelPage(buku: Book.fromMap(data)),
+      ),
+    );
+  }
+
+  // Daftar semua buku yang pernah dibaca, terbaru di atas
+  Future<void> lihatSemuaBacaan() async {
+    final List<Map<String, String>> semua = await ambilSemuaProgres();
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      builder: (sheetContext) {
+        if (semua.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('Belum ada buku yang sedang dibaca.'),
+          );
+        }
+        return ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                'Sedang Dibaca',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+            ),
+            for (Map<String, String> data in semua)
+              ListTile(
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: coverBuku(data['gambar'] ?? '', 38, 54),
+                ),
+                title: Text(
+                  data['judul'] ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  'Bab ${int.parse(data['bab']!) + 1} dari ${isiBacaan.length}',
+                ),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  bukaBacaan(data);
+                },
+              ),
+          ],
+        );
+      },
+    );
   }
 
   //Buku Populer memakai data lokal, section lain mengambil data dari Open Library.
@@ -454,16 +534,7 @@ class _HomePageState extends State<HomePage> {
 
               //Ini bagian Tombol Lihat Semua
               InkWell(
-                onTap: () {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Menampilkan semua buku yang sedang dibaca',
-                      ),
-                    ),
-                  );
-                },
+                onTap: lihatSemuaBacaan,
                 borderRadius:
                 BorderRadius.circular(5),
                 child: const Padding(
@@ -483,167 +554,175 @@ class _HomePageState extends State<HomePage> {
 
           const SizedBox(height: 9),
 
-          //Ini bagian Buku yang Sedang Dibaca
-          Row(
+          //Ini bagian Buku yang Sedang Dibaca (dari progres yang tersimpan)
+          if (bukuTerakhir == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.auto_stories_outlined,
+                    size: 40,
+                    color: Color(0xff2144a4),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Belum ada buku yang sedang dibaca.\nBuka Detail Buku lalu tekan Baca untuk mulai membaca.',
+                      style: TextStyle(fontSize: 13, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            isiKartuBaca(bukuTerakhir!, isMobile),
+        ],
+      ),
+    );
+  }
+
+  // Isi kartu Lanjutkan Membaca: cover, judul, penulis, bab terakhir, dan tombol Lanjutkan
+  Widget isiKartuBaca(Map<String, String> data, bool isMobile) {
+    final int bab = int.parse(data['bab']!);
+    // Progres sederhana: bab terakhir yang dibuka dibanding jumlah bab
+    final double progres = (bab + 1) / isiBacaan.length;
+
+    return Row(
+      crossAxisAlignment:
+      CrossAxisAlignment.center,
+      children: [
+
+        //Ini bagian Cover Buku
+        ClipRRect(
+          borderRadius:
+          BorderRadius.circular(6),
+          child: coverBuku(
+            data['gambar'] ?? '',
+            isMobile ? 76 : 90,
+            isMobile ? 108 : 129,
+          ),
+        ),
+
+        SizedBox(
+          width: isMobile ? 12 : 15,
+        ),
+
+        //Ini bagian Informasi Buku
+        Expanded(
+          child: Column(
             crossAxisAlignment:
-            CrossAxisAlignment.center,
+            CrossAxisAlignment.start,
             children: [
 
-              //Ini bagian Cover Buku
-              ClipRRect(
-                borderRadius:
-                BorderRadius.circular(6),
-                child: Image.asset(
-                  'images/assets/WhetherYouCallMeADragon.png',
-                  width: isMobile ? 76 : 90,
-                  height: isMobile ? 108 : 129,
-                  fit: BoxFit.cover,
+              Text(
+                data['judul'] ?? '',
+                maxLines: 1,
+                overflow:
+                TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight:
+                  FontWeight.bold,
                 ),
               ),
 
-              SizedBox(
-                width: isMobile ? 12 : 15,
+              Text(
+                data['penulis'] ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.black54,
+                ),
               ),
 
-              //Ini bagian Informasi Buku
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
-                  children: [
+              const SizedBox(height: 12),
 
-                    const Text(
-                      'Whether You Call Me a Dragon or Not, Im Going to Sleep',
-                      maxLines: 1,
-                      overflow:
-                      TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight:
-                        FontWeight.bold,
+              //Ini bagian Progress Membaca
+              Text(
+                'Bab ${bab + 1} dari ${isiBacaan.length}',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight:
+                  FontWeight.bold,
+                  color: Color(0xff005dff),
+                ),
+              ),
+
+              const SizedBox(height: 7),
+
+              //Ini bagian Progress Bar
+              Container(
+                width: double.infinity,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius:
+                  BorderRadius.circular(10),
+                ),
+                child:
+                FractionallySizedBox(
+                  alignment:
+                  Alignment.centerLeft,
+                  widthFactor: progres,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(
+                        0xff005dff,
+                      ),
+                      borderRadius:
+                      BorderRadius.circular(
+                        10,
                       ),
                     ),
+                  ),
+                ),
+              ),
 
-                    const Text(
-                      'Aseutareuteseu',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
+              const SizedBox(height: 8),
+
+              //Ini bagian Tombol Lanjutkan
+              SizedBox(
+                width: isMobile ? 115 : 130,
+                height: 32,
+                child: ElevatedButton.icon(
+                  onPressed: () => bukaBacaan(data),
+                  icon: const Icon(
+                    Icons.play_arrow,
+                    size: 16,
+                  ),
+                  label: const Text(
+                    'Lanjutkan',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight:
+                      FontWeight.bold,
+                    ),
+                  ),
+                  style:
+                  ElevatedButton.styleFrom(
+                    backgroundColor:
+                    const Color(
+                      0xff005dff,
+                    ),
+                    foregroundColor:
+                    Colors.white,
+                    padding: EdgeInsets.zero,
+                    shape:
+                    RoundedRectangleBorder(
+                      borderRadius:
+                      BorderRadius.circular(
+                        7,
                       ),
                     ),
-
-                    const SizedBox(height: 12),
-
-                    //Ini bagian Progress Membaca
-                    const Text(
-                      '68% Selesai',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight:
-                        FontWeight.bold,
-                        color: Color(0xff005dff),
-                      ),
-                    ),
-
-                    const SizedBox(height: 7),
-
-                    //Ini bagian Progress Bar
-                    Container(
-                      width: double.infinity,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
-                        borderRadius:
-                        BorderRadius.circular(10),
-                      ),
-                      child:
-                      FractionallySizedBox(
-                        alignment:
-                        Alignment.centerLeft,
-                        widthFactor: 0.68,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xff005dff,
-                            ),
-                            borderRadius:
-                            BorderRadius.circular(
-                              10,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    //Ini bagian Tombol Lanjutkan
-                    SizedBox(
-                      width: isMobile ? 115 : 130,
-                      height: 32,
-                      child: ElevatedButton.icon(
-                        // Membuka buku terakhir yang dibaca (dari progres yang tersimpan)
-                        onPressed: () async {
-                          final Map<String, String>? terakhir =
-                              await ambilProgresTerakhir();
-                          if (!mounted) return;
-                          if (terakhir == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Belum ada buku yang sedang dibaca. Buka Detail Buku lalu tekan Baca.',
-                                ),
-                              ),
-                            );
-                            return;
-                          }
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => BacaNovelPage(
-                                buku: Book.fromMap(terakhir),
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.play_arrow,
-                          size: 16,
-                        ),
-                        label: const Text(
-                          'Lanjutkan',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight:
-                            FontWeight.bold,
-                          ),
-                        ),
-                        style:
-                        ElevatedButton.styleFrom(
-                          backgroundColor:
-                          const Color(
-                            0xff005dff,
-                          ),
-                          foregroundColor:
-                          Colors.white,
-                          padding: EdgeInsets.zero,
-                          shape:
-                          RoundedRectangleBorder(
-                            borderRadius:
-                            BorderRadius.circular(
-                              7,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

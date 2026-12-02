@@ -39,6 +39,10 @@ Future<Map<String, String>?> ambilProgresTerakhir() async {
   return semua.isEmpty ? null : semua.first;
 }
 
+// Nilainya bertambah setiap progres disimpan, agar kartu Lanjutkan Membaca di Beranda
+// tahu bahwa datanya perlu dimuat ulang (dari halaman mana pun buku dibaca)
+final ValueNotifier<int> progresBerubah = ValueNotifier(0);
+
 // Menyimpan bab terakhir yang dibuka. Data buku lain tidak ikut berubah.
 Future<void> simpanProgres(Book buku, int bab) async {
   final List<Map<String, String>> semua = await ambilSemuaProgres();
@@ -58,6 +62,7 @@ Future<void> simpanProgres(Book buku, int bab) async {
     'progres_baca',
     semua.map((data) => jsonEncode(data)).toList(),
   );
+  progresBerubah.value++;
 }
 
 // Halaman Baca Buku (mockup pembaca): navigasi bab, ukuran huruf, mode gelap, dan progres bab.
