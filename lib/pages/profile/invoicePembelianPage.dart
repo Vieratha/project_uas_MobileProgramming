@@ -1,24 +1,28 @@
 
 import 'package:flutter/material.dart';
+import '../../services/transaksi_service.dart';
+import '../exploration/cari_buku_online_page.dart';
 
+// Invoice dibuat dari satu data transaksi di riwayat_transaksi
 class InvoicePembelianPage extends StatelessWidget {
-  final String imagePath;
-  final String title;
-  final String author;
-  final String category;
-  final String price;
+  final Map<String, String> transaksi;
 
   const InvoicePembelianPage({
     super.key,
-    required this.imagePath,
-    required this.title,
-    required this.author,
-    required this.category,
-    required this.price,
+    required this.transaksi,
   });
+
+  // Data yang tidak tercatat (misalnya data lama hasil impor) ditampilkan '-'
+  String isi(String key) {
+    final String nilai = transaksi[key] ?? '';
+    return nilai.isEmpty ? '-' : nilai;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final bool dataImpor = transaksi['sumber'] == 'impor';
+    final String harga = transaksi['harga'] ?? '';
+
     return Scaffold(
       backgroundColor: Colors.white,
 
@@ -100,17 +104,19 @@ class InvoicePembelianPage extends StatelessWidget {
                           color: Color(0xff3164ff),
                         ),
                       ),
-                      const Text(
-                        '#INV28562901',
-                        style: TextStyle(
+                      Text(
+                        '#${transaksi['idTransaksi']}',
+                        style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 3),
-                      const Text(
-                        '10 Jun 2026',
-                        style: TextStyle(
+                      Text(
+                        dataImpor
+                            ? 'Tanggal tidak tercatat'
+                            : formatTanggal(transaksi['tanggal'] ?? ''),
+                        style: const TextStyle(
                           fontSize: 9,
                         ),
                       ),
@@ -125,28 +131,9 @@ class InvoicePembelianPage extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 72,
-                    height: 105,
-                    clipBehavior: Clip.hardEdge,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: Image.asset(
-                      imagePath,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: 72,
-                          height: 105,
-                          color: Colors.grey.shade200,
-                          child: const Icon(
-                            Icons.book,
-                            size: 35,
-                          ),
-                        );
-                      },
-                    ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: coverBuku(transaksi['gambar'] ?? '', 72, 105),
                   ),
 
                   const SizedBox(width: 12),
@@ -156,7 +143,7 @@ class InvoicePembelianPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
+                          transaksi['judul'] ?? '',
                           style: const TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.bold,
@@ -166,7 +153,7 @@ class InvoicePembelianPage extends StatelessWidget {
                         const SizedBox(height: 3),
 
                         Text(
-                          author,
+                          transaksi['penulis'] ?? '',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.grey,
@@ -176,7 +163,9 @@ class InvoicePembelianPage extends StatelessWidget {
                         const SizedBox(height: 8),
 
                         Text(
-                          category,
+                          (transaksi['subjek'] ?? '').isEmpty
+                              ? 'Genre tidak tersedia'
+                              : transaksi['subjek']!,
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -204,19 +193,31 @@ class InvoicePembelianPage extends StatelessWidget {
 
               _InvoiceRow(
                 title: 'Nama Lengkap',
-                value: 'Ben',
+                value: isi('nama'),
               ),
 
               _InvoiceRow(
                 title: 'Email',
-                value: 'ben12@gmail.com',
+                value: isi('email'),
                 underline: true,
               ),
 
               _InvoiceRow(
                 title: 'Nomor Telepon',
-                value: '+62 819 3337 8485',
+                value: isi('telepon'),
               ),
+
+              _InvoiceRow(
+                title: 'Akses Buku',
+                value: isi('akses'),
+              ),
+
+              // Alamat hanya ada untuk pembelian Buku Fisik
+              if ((transaksi['alamat'] ?? '').isNotEmpty)
+                _InvoiceRow(
+                  title: 'Alamat',
+                  value: transaksi['alamat']!,
+                ),
 
               const Divider(),
 
@@ -234,7 +235,8 @@ class InvoicePembelianPage extends StatelessWidget {
                   const Spacer(),
 
                   Text(
-                    price,
+                    // Harga data lama tidak diketahui, jadi tidak dikarang
+                    harga.isEmpty ? 'Tidak tercatat' : formatRupiah(int.parse(harga)),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -244,16 +246,25 @@ class InvoicePembelianPage extends StatelessWidget {
                 ],
               ),
 
+              if (harga.isNotEmpty)
+                Text(
+                  'Harga simulasi aplikasi (${isi('kategoriHarga')})',
+                  style: const TextStyle(
+                    fontSize: 9,
+                    color: Colors.grey,
+                  ),
+                ),
+
               const SizedBox(height: 10),
 
-              const _InvoiceRow(
+              _InvoiceRow(
                 title: 'Metode Pembayaran',
-                value: 'OVO',
+                value: isi('metode'),
               ),
 
-              const _InvoiceRow(
+              _InvoiceRow(
                 title: 'Status Pembayaran',
-                value: 'Berhasil',
+                value: isi('status'),
                 status: true,
               ),
 
@@ -286,29 +297,37 @@ class InvoicePembelianPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Terima Kasih!',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Text(
+                          const Text(
                             'Pembelian buku telah berhasil.',
                             style: TextStyle(
                               fontSize: 10,
                             ),
                           ),
-                          Text(
-                            'Buku dapat diakses di menu Koleksi Saya.',
+                          const Text(
+                            'Buku dapat diakses di menu Koleksi > Buku Dimiliki.',
                             style: TextStyle(
                               fontSize: 10,
                             ),
                           ),
+                          if (dataImpor)
+                            const Text(
+                              'Data lama (impor): harga dan metode pembayaran tidak tercatat.',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -350,9 +369,10 @@ class _InvoiceRow extends StatelessWidget {
             ),
           ),
 
-          const Spacer(),
+          const SizedBox(width: 16),
 
-          if (status)
+          if (status) ...[
+            const Spacer(),
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 15,
@@ -370,15 +390,19 @@ class _InvoiceRow extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            )
-          else
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 10,
-                decoration: underline
-                    ? TextDecoration.underline
-                    : TextDecoration.none,
+            ),
+          ] else
+            // Expanded agar alamat yang panjang tidak membuat overflow
+            Expanded(
+              child: Text(
+                value,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: 10,
+                  decoration: underline
+                      ? TextDecoration.underline
+                      : TextDecoration.none,
+                ),
               ),
             ),
         ],

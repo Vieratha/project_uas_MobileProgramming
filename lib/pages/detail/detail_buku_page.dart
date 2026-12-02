@@ -76,8 +76,11 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     return setuju == true;
   }
 
-  // Rumah Lebah tetap memakai halaman pembayaran dari UTS (pembayaran, riwayat, invoice)
+  // Rental Rumah Lebah masih memakai halaman pembayaran rental dari UTS
   bool get pakaiPembayaranUts => widget.buku.id == 'rumah-lebah';
+
+  // Durasi rental sementara dari dialog (pilihan durasi ada di halaman Pembayaran Rental)
+  static const int durasiDialog = 7;
 
   void bukaHalaman(Widget halaman) {
     Navigator.push(
@@ -86,30 +89,16 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  // Simulasi pembelian: buku masuk ke Buku Dimiliki
+  // Semua buku dibeli lewat halaman Pembayaran Pembelian (layout UTS)
   Future<void> beliBuku() async {
-    if (pakaiPembayaranUts) {
-      bukaHalaman(const PembayaranPembelianPage());
-      return;
-    }
-
     if (await transaksiService.sudahDimiliki(widget.buku.id)) {
       tampilkanPesan('Buku ini sudah ada di Buku Dimiliki');
       return;
     }
-
-    final bool setuju = await konfirmasi(
-      'Beli Buku',
-      'Beli "${widget.buku.judul}"?\n\nIni simulasi, tidak ada pembayaran sungguhan.',
-      'Beli',
-    );
-    if (!setuju) return;
-
-    await transaksiService.beli(widget.buku);
-    tampilkanPesan('Buku ditambahkan ke Buku Dimiliki');
+    bukaHalaman(PembayaranPembelianPage(buku: widget.buku));
   }
 
-  // Simulasi rental: buku masuk ke Rental Aktif selama lamaRental hari
+  // Simulasi rental: buku masuk ke Rental Aktif selama durasiDialog hari
   Future<void> rentalBuku() async {
     if (pakaiPembayaranUts) {
       bukaHalaman(const PembayaranRentalPage());
@@ -127,13 +116,15 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
     final bool setuju = await konfirmasi(
       'Rental Buku',
-      'Rental "${widget.buku.judul}" selama $lamaRental hari?\n\nIni simulasi, tidak ada pembayaran sungguhan.',
+      'Rental "${widget.buku.judul}" selama $durasiDialog hari '
+          '(${formatRupiah(hargaRental(widget.buku.subjek, durasiDialog))})?'
+          '\n\nHarga simulasi aplikasi, tidak ada pembayaran sungguhan.',
       'Rental',
     );
     if (!setuju) return;
 
     await transaksiService.rental(widget.buku);
-    tampilkanPesan('Buku masuk ke Rental Aktif selama $lamaRental hari');
+    tampilkanPesan('Buku masuk ke Rental Aktif selama $durasiDialog hari');
   }
 
   Future<void> simpanKeKoleksi(BuildContext context) async {
@@ -299,14 +290,19 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                 Row(
                   children: [
                     tombol(
-                      // Harga hanya ada untuk Rumah Lebah (data UTS), buku lain tidak diberi harga
-                      pakaiPembayaranUts ? 'Beli Rp 53.625' : 'Beli',
+                      'Beli ${formatRupiah(hargaBeli(buku.subjek))}',
                       const Color(0xff3164ff),
                       beliBuku,
                     ),
                     const SizedBox(width: 12),
-                    tombol('Rental $lamaRental Hari', const Color(0xff35ad78), rentalBuku),
+                    tombol('Rental $durasiDialog Hari', const Color(0xff35ad78), rentalBuku),
                   ],
+                ),
+                const SizedBox(height: 6),
+                // Harga bukan harga toko sungguhan, ditentukan dari kategori genre buku
+                Text(
+                  'Harga simulasi aplikasi · ${kategoriHarga(buku.subjek)}',
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
 
                 // Tombol Simpan ke Koleksi disembunyikan sementara,

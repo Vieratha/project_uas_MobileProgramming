@@ -5,14 +5,64 @@ import 'package:project_uas/models/book.dart';
 import 'package:project_uas/services/transaksi_service.dart';
 
 void main() {
-  test('Sisa hari rental berkurang sesuai hari yang sudah lewat', () {
-    final DateTime mulai = DateTime(2026, 12, 1, 10);
-    final String tanggal = mulai.toIso8601String();
+  test('Status dan sisa hari rental dihitung dari tanggal mulai dan berakhir', () {
+    final Map<String, String> rental = {
+      'tanggalMulai': DateTime(2026, 12, 5).toIso8601String(),
+      'tanggalBerakhir': DateTime(2026, 12, 12).toIso8601String(),
+    };
 
-    expect(sisaHariRental(tanggal, mulai), lamaRental);
-    expect(sisaHariRental(tanggal, mulai.add(const Duration(days: 3))), 4);
-    // Hari ke-7 berarti rental sudah habis
-    expect(sisaHariRental(tanggal, mulai.add(const Duration(days: 7))), 0);
+    // Sebelum tanggal mulai: belum aktif, sisa hari penuh
+    expect(statusRental(rental, DateTime(2026, 12, 2, 23)), 'Akan Dimulai');
+    expect(sisaHariRental(rental, DateTime(2026, 12, 2)), 7);
+    // Jam transaksi tidak memengaruhi hitungan hari
+    expect(statusRental(rental, DateTime(2026, 12, 5, 8)), 'Aktif');
+    expect(sisaHariRental(rental, DateTime(2026, 12, 8, 22)), 4);
+    // Mulai tanggal berakhir, rental selesai dan sisa tidak negatif
+    expect(statusRental(rental, DateTime(2026, 12, 12)), 'Selesai');
+    expect(sisaHariRental(rental, DateTime(2026, 12, 20)), 0);
+  });
+
+  test('Harga simulasi mengikuti kategori dari genre buku', () {
+    expect(kategoriHarga('Fiksi'), 'Novel umum');
+    expect(kategoriHarga(''), 'Novel umum');
+    expect(kategoriHarga('Fiksi Anak, Fantasi'), 'Novel tebal / fantasi');
+    expect(kategoriHarga('Fiksi Anak'), 'Novel tipis / cerita anak');
+    expect(kategoriHarga('Komik, Fantasi'), 'Komik / manga');
+    expect(kategoriHarga('Spiritual'), 'Pengembangan diri');
+    expect(kategoriHarga('Nonfiksi, Filsafat'), 'Akademik / referensi');
+
+    expect(hargaBeli('Fiksi'), 75000);
+    expect(hargaRental('Fiksi', 14), 12000);
+    expect(hargaRental('Nonfiksi', 30), 28000);
+    expect(formatRupiah(75000), 'Rp75.000');
+    expect(formatRupiah(125000), 'Rp125.000');
+    expect(formatRupiah(5000), 'Rp5.000');
+  });
+
+  test('Migrasi data lama tidak menggandakan data saat dijalankan ulang', () {
+    final List<Map<String, String>> lamaDimiliki = [
+      {'id': 'bumi', 'judul': 'Bumi', 'penulis': 'Tere Liye', 'gambar': ''},
+    ];
+    final List<Map<String, String>> lamaRental = [
+      {
+        'id': 'laut',
+        'judul': 'Laut',
+        'penulis': 'A',
+        'gambar': '',
+        'tanggal_rental': DateTime(2026, 12, 1, 10).toIso8601String(),
+      },
+    ];
+
+    final hasil = gabungkanDataLama([], lamaDimiliki, lamaRental);
+    expect(hasil.length, 2);
+    expect(hasil[0]['sumber'], 'impor');
+    // Harga dan metode tidak dikarang
+    expect(hasil[0]['harga'], '');
+    expect(hasil[0]['metode'], '');
+    expect(hasil[1]['tanggalBerakhir'], DateTime(2026, 12, 8).toIso8601String());
+
+    // Dijalankan lagi dengan data yang sama: jumlah tetap 2
+    expect(gabungkanDataLama(hasil, lamaDimiliki, lamaRental).length, 2);
   });
 
   test('Book.fromJson membaca detail dan memilih genre dari subject', () {

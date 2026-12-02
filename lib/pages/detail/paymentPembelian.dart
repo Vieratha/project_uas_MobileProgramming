@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
-import '../profile/riwayatPembelianPage.dart';
+import '../../models/book.dart';
+import '../../services/akun_service.dart';
+import '../../services/transaksi_service.dart';
+import '../exploration/cari_buku_online_page.dart';
+import '../profile/invoicePembelianPage.dart';
 
+// Halaman pembayaran dari UTS, sekarang dipakai untuk semua buku.
+// Data buku dan harga diambil dari buku yang dipilih di Detail Buku.
 class PembayaranPembelianPage extends StatefulWidget {
-  const PembayaranPembelianPage({super.key});
+  final Book buku;
+
+  const PembayaranPembelianPage({super.key, required this.buku});
 
   @override
   State<PembayaranPembelianPage> createState() =>
@@ -15,6 +23,46 @@ class _PembayaranPembelianPageState
   String aksesBuku = 'online';
 
   String? metodePembayaran;
+
+  // Controller agar isi form bisa dibaca saat pembayaran
+  final TextEditingController namaController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController teleponController = TextEditingController();
+  final TextEditingController alamatController = TextEditingController();
+
+  bool sedangMenyimpan = false;
+
+  // Harga dihitung dari kategori buku, lalu disimpan apa adanya di transaksi
+  late final int harga = hargaBeli(widget.buku.subjek);
+
+  @override
+  void initState() {
+    super.initState();
+    isiDataAkun();
+  }
+
+  // Form diisi otomatis dari data akun, pengguna tetap bisa mengubahnya
+  Future<void> isiDataAkun() async {
+    final AkunService akun = AkunService();
+    final String nama = await akun.getNama();
+    final String email = await akun.getEmail();
+    final String telepon = await akun.getNomorHandphone();
+    if (!mounted) return;
+    setState(() {
+      namaController.text = nama;
+      emailController.text = email;
+      teleponController.text = telepon;
+    });
+  }
+
+  @override
+  void dispose() {
+    namaController.dispose();
+    emailController.dispose();
+    teleponController.dispose();
+    alamatController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,9 +152,10 @@ class _PembayaranPembelianPageState
                         child: ClipRRect(
                           borderRadius:
                           BorderRadius.circular(8),
-                          child: Image.asset(
-                            'images/assets/rumahlebah.jpg',
-                            fit: BoxFit.cover,
+                          child: coverBuku(
+                            widget.buku.gambar,
+                            double.infinity,
+                            double.infinity,
                           ),
                         ),
                       ),
@@ -123,7 +172,7 @@ class _PembayaranPembelianPageState
                           children: [
 
                             Text(
-                              'Rumah Lebah',
+                              widget.buku.judul,
                               style: TextStyle(
                                 fontSize:
                                 isMobile ? 18 : 21,
@@ -134,9 +183,9 @@ class _PembayaranPembelianPageState
 
                             const SizedBox(height: 5),
 
-                            const Text(
-                              'Ruwi Meita',
-                              style: TextStyle(
+                            Text(
+                              widget.buku.penulis,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 color: Colors.grey,
                               ),
@@ -144,9 +193,11 @@ class _PembayaranPembelianPageState
 
                             const SizedBox(height: 5),
 
-                            const Text(
-                              'Dirilis 30 Sep 2019',
-                              style: TextStyle(
+                            Text(
+                              widget.buku.tahun.isEmpty
+                                  ? 'Tahun terbit tidak tersedia'
+                                  : 'Terbit ${widget.buku.tahun}',
+                              style: const TextStyle(
                                 fontSize: 11,
                                 color: Colors.grey,
                               ),
@@ -155,13 +206,21 @@ class _PembayaranPembelianPageState
                             const SizedBox(height: 8),
 
                             //Ini bagian Harga Buku
-                            const Text(
-                              'Rp 53.625',
-                              style: TextStyle(
+                            Text(
+                              formatRupiah(harga),
+                              style: const TextStyle(
                                 fontSize: 16,
                                 color: Color(0xff3164ff),
                                 fontWeight:
                                 FontWeight.bold,
+                              ),
+                            ),
+
+                            const Text(
+                              'Harga simulasi aplikasi',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey,
                               ),
                             ),
                           ],
@@ -193,8 +252,9 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
-                    decoration: InputDecoration(
+                  TextField(
+                    controller: namaController,
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -210,8 +270,10 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
-                    decoration: InputDecoration(
+                  TextField(
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -227,8 +289,10 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
-                    decoration: InputDecoration(
+                  TextField(
+                    controller: teleponController,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -244,13 +308,14 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
+                  TextField(
+                    controller: alamatController,
                     maxLines: 2,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                       hintText:
-                      'Masukkan alamat pengiriman',
+                      'Wajib diisi untuk Buku Fisik',
                     ),
                   ),
 
@@ -272,7 +337,7 @@ class _PembayaranPembelianPageState
                   //Ini bagian Judul Buku
                   pilihanBuku(
                     'Judul Buku',
-                    'Rumah Lebah',
+                    widget.buku.judul,
                   ),
 
                   const SizedBox(height: 8),
@@ -280,7 +345,7 @@ class _PembayaranPembelianPageState
                   //Ini bagian Nama Penulis
                   pilihanBuku(
                     'Nama Penulis',
-                    'Ruwi Meita',
+                    widget.buku.penulis,
                   ),
 
                   const SizedBox(height: 8),
@@ -288,7 +353,16 @@ class _PembayaranPembelianPageState
                   //Ini bagian Kategori Buku
                   pilihanBuku(
                     'Kategori Buku',
-                    'Fiksi',
+                    widget.buku.subjek.isEmpty
+                        ? 'Genre tidak tersedia'
+                        : widget.buku.subjek,
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  pilihanBuku(
+                    'Kategori Harga',
+                    kategoriHarga(widget.buku.subjek),
                   ),
 
                   const SizedBox(height: 15),
@@ -431,8 +505,8 @@ class _PembayaranPembelianPageState
                           mainAxisAlignment:
                           MainAxisAlignment
                               .spaceBetween,
-                          children: const [
-                            Text(
+                          children: [
+                            const Text(
                               'Harga Buku',
                               style: TextStyle(
                                 fontSize: 12,
@@ -441,8 +515,8 @@ class _PembayaranPembelianPageState
                               ),
                             ),
                             Text(
-                              'Rp 53.625',
-                              style: TextStyle(
+                              formatRupiah(harga),
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight:
                                 FontWeight.bold,
@@ -462,8 +536,8 @@ class _PembayaranPembelianPageState
                           mainAxisAlignment:
                           MainAxisAlignment
                               .spaceBetween,
-                          children: const [
-                            Text(
+                          children: [
+                            const Text(
                               'Total Pembayaran',
                               style: TextStyle(
                                 fontSize: 14,
@@ -472,8 +546,8 @@ class _PembayaranPembelianPageState
                               ),
                             ),
                             Text(
-                              'Rp 53.625',
-                              style: TextStyle(
+                              formatRupiah(harga),
+                              style: const TextStyle(
                                 fontSize: 17,
                                 color:
                                 Color(0xff3164ff),
@@ -484,6 +558,16 @@ class _PembayaranPembelianPageState
                           ],
                         ),
 
+                        const SizedBox(height: 4),
+
+                        const Text(
+                          'Harga simulasi aplikasi, bukan pembayaran sungguhan.',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey,
+                          ),
+                        ),
+
                         const SizedBox(height: 14),
 
                         //Ini bagian Tombol Lanjut
@@ -491,9 +575,10 @@ class _PembayaranPembelianPageState
                           width: double.infinity,
                           height: 42,
                           child: InkWell(
-                            onTap: () {
-                              prosesPembayaran();
-                            },
+                            // Dinonaktifkan selama menyimpan agar transaksi tidak tersimpan dua kali
+                            onTap: sedangMenyimpan
+                                ? null
+                                : prosesPembayaran,
                             borderRadius:
                             BorderRadius.circular(7),
                             child: Container(
@@ -534,20 +619,43 @@ class _PembayaranPembelianPageState
     );
   }
 
-  //Ini bagian Proses Pembayaran
-  void prosesPembayaran() {
-
-    //Ini bagian Mengecek Metode Pembayaran
+  // Mengecek isi form, mengembalikan pesan kesalahan atau null jika sudah benar
+  String? cekForm() {
+    if (namaController.text.trim().isEmpty) {
+      return 'Nama lengkap wajib diisi.';
+    }
+    final String email = emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      return 'Masukkan email yang valid.';
+    }
+    if (teleponController.text.trim().isEmpty) {
+      return 'Nomor telepon wajib diisi.';
+    }
+    // Alamat hanya dibutuhkan untuk pengiriman buku fisik
+    if (aksesBuku == 'offline' && alamatController.text.trim().isEmpty) {
+      return 'Alamat pengiriman wajib diisi untuk Buku Fisik.';
+    }
     if (metodePembayaran == null) {
+      return 'Silakan pilih metode pembayaran terlebih dahulu.';
+    }
+    return null;
+  }
+
+  //Ini bagian Proses Pembayaran
+  Future<void> prosesPembayaran() async {
+
+    //Ini bagian Mengecek Form dan Metode Pembayaran
+    final String? pesanSalah = cekForm();
+    if (pesanSalah != null) {
       showDialog(
         context: context,
         builder: (context) {
           return AlertDialog(
             title: const Text(
-              'Metode Pembayaran',
+              'Data Belum Lengkap',
             ),
-            content: const Text(
-              'Silakan pilih metode pembayaran terlebih dahulu.',
+            content: Text(
+              pesanSalah,
             ),
             actions: [
               TextButton(
@@ -565,6 +673,21 @@ class _PembayaranPembelianPageState
 
       return;
     }
+
+    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
+    setState(() {
+      sedangMenyimpan = true;
+    });
+    final Map<String, String> transaksi = await TransaksiService().beli(
+      buku: widget.buku,
+      metode: metodePembayaran!,
+      akses: aksesBuku == 'online' ? 'E-Book' : 'Buku Fisik',
+      nama: namaController.text.trim(),
+      email: emailController.text.trim(),
+      telepon: teleponController.text.trim(),
+      alamat: aksesBuku == 'offline' ? alamatController.text.trim() : '',
+    );
+    if (!mounted) return;
 
     //Ini bagian Pop Up Pembayaran Berhasil
     showDialog(
@@ -608,7 +731,7 @@ class _PembayaranPembelianPageState
 
               //Ini bagian Keterangan Berhasil
               Text(
-                'Pembayaran Rumah Lebah berhasil dilakukan menggunakan $metodePembayaran.',
+                'Pembayaran ${widget.buku.judul} berhasil dilakukan menggunakan $metodePembayaran.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 11,
@@ -622,7 +745,7 @@ class _PembayaranPembelianPageState
       },
     );
 
-    //Ini bagian Memindahkan ke Riwayat Pembelian
+    //Ini bagian Memindahkan ke Invoice Pembelian
     Future.delayed(
       const Duration(seconds: 2),
           () {
@@ -636,7 +759,7 @@ class _PembayaranPembelianPageState
           context,
           MaterialPageRoute(
             builder: (context) =>
-            const RiwayatPembelianPage(),
+                InvoicePembelianPage(transaksi: transaksi),
           ),
         );
       },

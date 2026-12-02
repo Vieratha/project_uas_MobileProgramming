@@ -123,7 +123,7 @@ class DaftarBukuTransaksi extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                '${sisaHariRental(buku['tanggal_rental']!, DateTime.now())} Hari Lagi',
+                '${sisaHariRental(buku, DateTime.now())} Hari Lagi',
                 style: const TextStyle(
                   fontSize: 9,
                   color: Color(0xff35ad78),

@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
+import '../../services/transaksi_service.dart';
+import '../exploration/cari_buku_online_page.dart';
 import 'invoicePembelianPage.dart';
 import 'riwayatRentalPage.dart';
 
-class RiwayatPembelianPage extends StatelessWidget {
+class RiwayatPembelianPage extends StatefulWidget {
   const RiwayatPembelianPage({super.key});
+
+  @override
+  State<RiwayatPembelianPage> createState() => _RiwayatPembelianPageState();
+}
+
+class _RiwayatPembelianPageState extends State<RiwayatPembelianPage> {
+  // Hanya transaksi beli dari riwayat_transaksi, terbaru di atas
+  late final Future<List<Map<String, String>>> riwayatBeli = ambilRiwayat();
+
+  Future<List<Map<String, String>>> ambilRiwayat() async {
+    final List<Map<String, String>> semua = await TransaksiService().getSemua();
+    return semua.where((transaksi) => transaksi['jenis'] == 'beli').toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,42 +100,31 @@ class RiwayatPembelianPage extends StatelessWidget {
 
           //Ini bagian Daftar Riwayat Pembelian
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: const [
-                _TransactionCard(
-                  image: 'images/assets/misteripatung.jpg',
-                  title: 'Misteri Patung Garam',
-                  author: 'Ruwi Meita',
-                  type: 'Pembelian',
-                  price: 'Rp40.000',
-                  date: '10 Jun 2026',
-                ),
-                _TransactionCard(
-                  image: 'images/assets/atomichabits.jpg',
-                  title: 'Atomic Habits',
-                  author: 'James Clear',
-                  type: 'Pembelian',
-                  price: 'Rp34.000',
-                  date: '8 Jun 2026',
-                ),
-                _TransactionCard(
-                  image: 'images/assets/connectgroup.png',
-                  title: 'Connect Group Training 1',
-                  author: 'Connect Group Gereja GMS Church',
-                  type: 'Pembelian',
-                  price: 'Rp30.000',
-                  date: '5 Jun 2026',
-                ),
-                _TransactionCard(
-                  image: 'images/assets/injustice2.jpg',
-                  title: 'Injustice 2',
-                  author: 'Tom Taylor',
-                  type: 'Pembelian',
-                  price: 'Rp166.000',
-                  date: '17 Mei 2026',
-                ),
-              ],
+            child: FutureBuilder<List<Map<String, String>>>(
+              future: riwayatBeli,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final List<Map<String, String>> daftar = snapshot.data ?? [];
+                if (daftar.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'Belum ada riwayat pembelian.',
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: daftar.length,
+                  itemBuilder: (context, index) {
+                    return _TransactionCard(transaksi: daftar[index]);
+                  },
+                );
+              },
             ),
           ),
         ],
@@ -131,24 +135,16 @@ class RiwayatPembelianPage extends StatelessWidget {
 
 //Ini bagian Kartu Riwayat Pembelian
 class _TransactionCard extends StatelessWidget {
-  final String image;
-  final String title;
-  final String author;
-  final String type;
-  final String price;
-  final String date;
+  final Map<String, String> transaksi;
 
-  const _TransactionCard({
-    required this.image,
-    required this.title,
-    required this.author,
-    required this.type,
-    required this.price,
-    required this.date,
-  });
+  const _TransactionCard({required this.transaksi});
 
   @override
   Widget build(BuildContext context) {
+    final String harga = transaksi['harga'] ?? '';
+    // Data lama hasil impor tidak punya harga dan tanggal
+    final bool dataImpor = transaksi['sumber'] == 'impor';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(10),
@@ -162,20 +158,7 @@ class _TransactionCard extends StatelessWidget {
           //Ini bagian Gambar Buku
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
-            child: Image.asset(
-              image,
-              width: 72,
-              height: 105,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: 72,
-                  height: 105,
-                  color: Colors.grey.shade200,
-                  child: const Icon(Icons.book),
-                );
-              },
-            ),
+            child: coverBuku(transaksi['gambar'] ?? '', 72, 105),
           ),
 
           const SizedBox(width: 10),
@@ -197,8 +180,8 @@ class _TransactionCard extends StatelessWidget {
                       color: const Color(0xffc8ffbf),
                       borderRadius: BorderRadius.circular(5),
                     ),
-                    child: const Text(
-                      'Berhasil',
+                    child: Text(
+                      transaksi['status'] ?? '',
                       style: TextStyle(
                         fontSize: 9,
                         color: Colors.green,
@@ -210,7 +193,7 @@ class _TransactionCard extends StatelessWidget {
 
                 //Ini bagian Judul Buku
                 Text(
-                  title,
+                  transaksi['judul'] ?? '',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -221,7 +204,7 @@ class _TransactionCard extends StatelessWidget {
 
                 //Ini bagian Nama Penulis
                 Text(
-                  author,
+                  transaksi['penulis'] ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -245,7 +228,7 @@ class _TransactionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        type,
+                        dataImpor ? 'Pembelian (data lama)' : 'Pembelian',
                         style: const TextStyle(
                           fontSize: 9,
                           color: Colors.deepPurple,
@@ -256,7 +239,9 @@ class _TransactionCard extends StatelessWidget {
                     const Spacer(),
 
                     Text(
-                      price,
+                      harga.isEmpty
+                          ? 'Harga tidak tercatat'
+                          : formatRupiah(int.parse(harga)),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -271,7 +256,9 @@ class _TransactionCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      date,
+                      dataImpor
+                          ? 'Tanggal tidak tercatat'
+                          : formatTanggal(transaksi['tanggal'] ?? ''),
                       style: const TextStyle(
                         fontSize: 8,
                         color: Colors.grey,
@@ -286,13 +273,8 @@ class _TransactionCard extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => InvoicePembelianPage(
-                              imagePath: image,
-                              title: title,
-                              author: author,
-                              category: 'Fiksi',
-                              price: price,
-                            ),
+                            builder: (context) =>
+                                InvoicePembelianPage(transaksi: transaksi),
                           ),
                         );
                       },
