@@ -4,7 +4,7 @@ import '../../utils/ukuran_buku.dart';
 import '../detail/detail_buku_page.dart';
 import '../exploration/cari_buku_online_page.dart';
 
-// Menampilkan buku hasil simulasi Beli/Rental dalam baris 4 kolom,
+// Menampilkan buku hasil pembelian/rental dalam baris 4 kolom,
 // memakai ukuran cover yang sama dengan buku Koleksi lainnya.
 class DaftarBukuTransaksi extends StatelessWidget {
   final Future<List<Map<String, String>>> daftar;
@@ -36,7 +36,7 @@ class DaftarBukuTransaksi extends StatelessWidget {
 
         final List<Map<String, String>> buku =
             (snapshot.data ?? []).take(batas).toList();
-        // Empty state: belum ada buku dari simulasi Beli/Rental
+        // Empty state: belum ada buku yang dibeli/dirental
         if (buku.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),

@@ -28,7 +28,7 @@ class _ProfilePageState extends State<ProfilePage> {
   String email = '';
   String nomorHandphone = '';
   String fotoProfil = '';
-  //Jumlah buku dari simulasi Beli/Rental (sama dengan halaman Koleksi)
+  //Jumlah buku dimiliki dan rental aktif (sama dengan halaman Koleksi)
   int jumlahDimiliki = 0;
   int jumlahRental = 0;
 

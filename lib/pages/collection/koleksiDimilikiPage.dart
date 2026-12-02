@@ -77,7 +77,7 @@ class KoleksiDimilikiPage extends StatelessWidget {
 
                           const SizedBox(height: 14),
 
-                          //Ini bagian Daftar Buku Dimiliki (hasil simulasi Beli)
+                          //Ini bagian Daftar Buku Dimiliki (dari transaksi pembelian)
                           DaftarBukuTransaksi(
                             daftar: TransaksiService().getDimiliki(),
                             jarak: bookSpacing,

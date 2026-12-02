@@ -2,7 +2,7 @@
     <!-- Izin internet untuk mengambil data dari Open Library API -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="project_uas"
+        android:label="Libra Mobile"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

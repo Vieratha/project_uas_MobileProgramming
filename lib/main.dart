@@ -12,6 +12,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Nama aplikasi yang tampil di tab browser dan daftar aplikasi
+      title: 'Libra Mobile',
       debugShowCheckedModeBanner: false,
       home: const WelcomePage(),
       routes: {

@@ -75,7 +75,7 @@ final List<Map<String, String>> semuaBukuLokal = [
     'gambar': 'images/assets/kebeletkaya.jpeg',
   },
   {
-    // Belum ada file cover sendiri, sementara memakai cover yang sama seperti sebelumnya
+    // Cover asli belum tersedia, jadi memakai cover Atomic Habits
     'id': 'jangan-belanja',
     'judul': 'Jangan Belanja',
     'penulis': 'Benny Lo',

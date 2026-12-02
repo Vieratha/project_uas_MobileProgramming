@@ -138,8 +138,8 @@ class _HomePageState extends State<HomePage> {
     muatBukuApi();
   }
 
-  //Buku Populer tetap memakai data lokal karena berisi Rumah Lebah (detail, preview, dan pembayaran UTS)
-  //Section lain mengambil data dari Open Library, data lokal di atas menjadi cadangan
+  //Buku Populer memakai data lokal, section lain mengambil data dari Open Library.
+  //Jika API gagal, data lokal di atas dipakai sebagai cadangan
   final BookService bookService = BookService();
   late Future<List<Book>> rekomendasiApi;
   late Future<List<Book>> bisnisApi;
@@ -1479,7 +1479,7 @@ class _BookCard
       cursor: SystemMouseCursors.click,
 
       child: GestureDetector(
-        //Semua buku membuka Detail Buku (Rumah Lebah tetap ke halaman UTS-nya)
+        //Semua buku membuka halaman Detail Buku
         onTap: () => bukaDetailBuku(context, buku),
 
         child: SizedBox(

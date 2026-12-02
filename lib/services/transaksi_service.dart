@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/book.dart';
 
 // =====================================================================
-// Harga simulasi aplikasi (bukan harga sungguhan)
+// Daftar harga buku di aplikasi Libra
 // =====================================================================
 
 // Harga beli dan harga rental (7, 14, 30 hari) untuk setiap kategori harga

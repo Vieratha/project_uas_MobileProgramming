@@ -261,7 +261,7 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    //Total buku yang dimiliki dari simulasi Beli
+                    //Total buku yang sudah dibeli
                     Expanded(
                       child: FutureBuilder<List<Map<String, String>>>(
                         future: TransaksiService().getDimiliki(),

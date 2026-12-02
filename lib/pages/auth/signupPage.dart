@@ -23,6 +23,7 @@ class _SignupPageState extends State<SignupPage> {
   bool confirmPasswordVisible = false;
 
   Future<void> daftar() async {
+    // Validasi: semua kolom wajib diisi
     if (namaController.text.isEmpty ||
         emailController.text.isEmpty ||
         passwordController.text.isEmpty ||
@@ -35,6 +36,7 @@ class _SignupPageState extends State<SignupPage> {
       return;
     }
 
+    // Password dan konfirmasi password harus sama
     if (passwordController.text != confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

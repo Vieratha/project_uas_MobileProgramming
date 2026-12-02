@@ -16,6 +16,7 @@ class _LoginPageState extends State<LoginPage> {
   bool passwordVisible = false;
 
   Future<void> login() async {
+    // Validasi: email dan password wajib diisi
     if (emailController.text.isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -33,6 +34,7 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted) return;
 
+    // Jika belum ada akun tersimpan, pengguna diminta daftar dulu
     if (emailTersimpan.isEmpty || passwordTersimpan.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -42,6 +44,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
+    // Login berhasil jika email dan password sama dengan data saat signup
     if (emailController.text == emailTersimpan &&
         passwordController.text == passwordTersimpan) {
       Navigator.pushReplacement(

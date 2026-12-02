@@ -1,11 +1,11 @@
 {
-    "name": "project_uas",
-    "short_name": "project_uas",
+    "name": "Libra Mobile",
+    "short_name": "Libra",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Libra Mobile - aplikasi pustaka digital.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
