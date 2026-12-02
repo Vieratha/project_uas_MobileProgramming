@@ -293,7 +293,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
       builder: (context, snapshot) {
         final bool memuat =
             snapshot.connectionState == ConnectionState.waiting;
-        //FutureBuilder masih menyimpan error lama saat memuat ulang, jadi dicek juga !memuat
+        //Saat memuat ulang, error sebelumnya masih tersimpan, jadi dicek juga apakah sedang memuat
         final bool gagal = snapshot.hasError && !memuat;
 
         //Mungkin Anda Suka dan Buku Pilihan memakai daftar yang sama agar konsisten dengan kategori
@@ -630,7 +630,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
           crossAxisAlignment:
           CrossAxisAlignment.start,
           children: [
-            //Ini bagian cover buku
             gambarBuku(
               buku['gambar']!,
               lebarKartu(),
@@ -638,7 +637,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
 
             const SizedBox(height: 10),
-            //Ini bagian judul buku
             Text(
               buku['judul']!,
               maxLines: 1,
@@ -651,7 +649,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
 
             const SizedBox(height: 4),
-            //Ini bagian penulis buku
             Text(
               buku['penulis']!,
               maxLines: 1,
@@ -664,7 +661,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
 
             const SizedBox(height: 5),
-            //Ini bagian kategori buku
             Text(
               buku['kategori']!,
               maxLines: 1,
@@ -731,7 +727,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
         ),
         child: Row(
           children: [
-            //Ini bagian cover buku
             gambarBuku(
               buku['gambar']!,
               72,
@@ -739,7 +734,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
 
             const SizedBox(width: 15),
-            //Ini bagian informasi buku
             Expanded(
               child: Column(
                 crossAxisAlignment:
@@ -861,7 +855,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
           mainAxisAlignment:
           MainAxisAlignment.spaceAround,
           children: [
-            //Ini bagian Beranda
             _BottomMenu(
               icon:
               'images/assets/home_btn.png',
@@ -878,7 +871,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
               },
             ),
 
-            //Ini bagian Eksplorasi
             _BottomMenu(
               icon:
               'images/assets/search_btn_blue.png',
@@ -887,7 +879,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
               onTap: () {},
             ),
 
-            //Ini bagian Koleksi
             _BottomMenu(
               icon:
               'images/assets/book_btn.png',
@@ -903,7 +894,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
               },
             ),
 
-            //Ini bagian Profil
             _BottomMenu(
               icon:
               'images/assets/profile_btn.png',

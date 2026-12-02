@@ -6,7 +6,7 @@ import '../models/book.dart';
 // Sumber pola: PPT Pertemuan 11 - Networking (slide 16 Service, slide 20 Error Handling).
 class BookService {
   Future<List<Book>> cariBuku(String keyword) async {
-    // Uri.https otomatis meng-encode spasi dan karakter khusus pada keyword
+    // Uri.https otomatis mengubah spasi dan karakter khusus pada keyword agar alamatnya valid
     final url = Uri.https(
       'openlibrary.org',
       '/search.json',

@@ -5,7 +5,6 @@ import '../exploration/cari_buku_online_page.dart';
 // supaya kedua invoice memiliki desain yang sama.
 
 const Color biruLibra = Color(0xff3164ff);
-const Color unguLibra = Color(0xff6a4cff);
 
 // Data yang tidak ada di transaksi (misalnya transaksi lama) ditampilkan netral
 String nilaiAtauTidakTercatat(String? nilai) {
@@ -45,7 +44,7 @@ Widget halamanInvoice({
   );
 }
 
-// Kepala invoice berwarna biru-ungu: logo Libra, status, nomor, dan tanggal invoice
+// Kepala invoice berwarna biru: logo Libra, status, nomor, dan tanggal invoice
 Widget kepalaInvoice({
   required String nomor,
   required String tanggal,
@@ -55,11 +54,7 @@ Widget kepalaInvoice({
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(16),
-      gradient: const LinearGradient(
-        colors: [biruLibra, unguLibra],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
+      color: biruLibra,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

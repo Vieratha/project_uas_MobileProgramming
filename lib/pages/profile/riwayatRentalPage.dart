@@ -155,7 +155,6 @@ class _RentalTransactionCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          //Ini bagian Gambar Buku
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
             child: coverBuku(transaksi['gambar'] ?? '', 72, 105),
@@ -191,7 +190,6 @@ class _RentalTransactionCard extends StatelessWidget {
                   ),
                 ),
 
-                //Ini bagian Judul Buku
                 Text(
                   transaksi['judul'] ?? '',
                   maxLines: 2,
@@ -202,7 +200,6 @@ class _RentalTransactionCard extends StatelessWidget {
                   ),
                 ),
 
-                //Ini bagian Nama Penulis
                 Text(
                   transaksi['penulis'] ?? '',
                   maxLines: 1,

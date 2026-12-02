@@ -92,7 +92,6 @@ class _Keamanan2PageState extends State<Keamanan2Page> {
                   ),
                 ),
 
-                //Ini bagian Garis Input Password
                 enabledBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(
                     color: Colors.grey,

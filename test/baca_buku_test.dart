@@ -19,4 +19,12 @@ void main() {
       expect((bab['paragraf'] as List).isNotEmpty, true);
     }
   });
+
+  test('Buku naga memakai isi Prolog dan Bab 1 sendiri, buku lain memakai isi umum', () {
+    final List<Map<String, dynamic>> isiNaga =
+        ambilIsiBacaan('whether-you-call-me-a-dragon');
+    expect(isiNaga.length, 5);
+    expect(isiNaga.first['judul'], 'Prolog');
+    expect(ambilIsiBacaan('rumah-lebah'), isiBacaan);
+  });
 }

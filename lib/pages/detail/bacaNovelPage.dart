@@ -86,6 +86,8 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
   int bab = 0;
   double ukuranFont = 17;
   bool modeGelap = false;
+  // Isi bacaan buku ini (buku tertentu punya isi sendiri)
+  late final List<Map<String, dynamic>> isiBuku = ambilIsiBacaan(widget.buku.id);
 
   @override
   void initState() {
@@ -248,7 +250,7 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
   Widget build(BuildContext context) {
     final Color latar = modeGelap ? const Color(0xff121212) : Colors.white;
     final Color warnaTeks = modeGelap ? Colors.white70 : Colors.black87;
-    final Map<String, dynamic> isiBab = isiBacaan[bab];
+    final Map<String, dynamic> isiBab = isiBuku[bab];
 
     return Scaffold(
       backgroundColor: latar,
@@ -268,7 +270,7 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             Text(
-              'Cuplikan · Bab ${bab + 1} dari ${isiBacaan.length}',
+              'Cuplikan · Bagian ${bab + 1} dari ${isiBuku.length}',
               style: const TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ],
@@ -346,12 +348,12 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
                         dropdownColor: latar,
                         style: TextStyle(fontSize: 14, color: warnaTeks),
                         items: [
-                          for (int i = 0; i < isiBacaan.length; i++)
+                          for (int i = 0; i < isiBuku.length; i++)
                             DropdownMenuItem(
                               value: i,
                               child: Row(
                                 children: [
-                                  Expanded(child: Text(isiBacaan[i]['judul'])),
+                                  Expanded(child: Text(isiBuku[i]['judul'])),
                                   if (babTerkunci(i))
                                     const Icon(Icons.lock_outline, size: 16, color: Colors.grey),
                                 ],
@@ -407,7 +409,7 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: bab == isiBacaan.length - 1
+                              onPressed: bab == isiBuku.length - 1
                                   ? null
                                   : () => gantiBab(bab + 1),
                               icon: const Icon(Icons.chevron_right),

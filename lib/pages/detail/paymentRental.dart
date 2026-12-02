@@ -92,7 +92,6 @@ class _PembayaranRentalPageState
         backgroundColor: Colors.white,
         elevation: 0,
 
-        //Ini bagian Tombol Back
         leading: InkWell(
           onTap: () {
             Navigator.pop(context);
@@ -104,7 +103,6 @@ class _PembayaranRentalPageState
           ),
         ),
 
-        //Ini bagian Judul AppBar
         title: const Column(
           crossAxisAlignment:
           CrossAxisAlignment.start,
@@ -151,7 +149,6 @@ class _PembayaranRentalPageState
                     CrossAxisAlignment.start,
                     children: [
 
-                      //Ini bagian Cover Buku
                       SizedBox(
                         width: isMobile ? 70 : 85,
                         height: isMobile ? 95 : 115,
@@ -170,7 +167,6 @@ class _PembayaranRentalPageState
                         width: isMobile ? 15 : 20,
                       ),
 
-                      //Ini bagian Detail Buku
                       Expanded(
                         child: Column(
                           crossAxisAlignment:
@@ -229,7 +225,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 10),
 
-                  //Ini bagian Input Nama
                   const Text(
                     'Nama Lengkap',
                     style: TextStyle(fontSize: 11),
@@ -247,7 +242,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Input Email
                   const Text(
                     'Email',
                     style: TextStyle(fontSize: 11),
@@ -266,7 +260,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Input Nomor Telepon
                   const Text(
                     'Nomor Telepon',
                     style: TextStyle(fontSize: 11),
@@ -285,7 +278,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Input Alamat
                   const Text(
                     'Alamat',
                     style: TextStyle(fontSize: 11),
@@ -320,7 +312,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 10),
 
-                  //Ini bagian Judul Buku
                   pilihanBuku(
                     'Judul Buku',
                     widget.buku.judul,
@@ -328,7 +319,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Nama Penulis
                   pilihanBuku(
                     'Nama Penulis',
                     widget.buku.penulis,
@@ -336,7 +326,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Kategori Buku
                   pilihanBuku(
                     'Kategori Buku',
                     widget.buku.subjek.isEmpty
@@ -360,7 +349,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Durasi Rental
                   const Text(
                     'Durasi Rental',
                     style: TextStyle(fontSize: 11),
@@ -549,7 +537,6 @@ class _PembayaranRentalPageState
 
                   const Divider(),
 
-                  //Ini bagian Akses Buku
                   const Text(
                     'Akses Buku',
                     style: TextStyle(
@@ -604,7 +591,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 10),
 
-                  //Ini bagian Pilihan QRIS
                   metodePembayaranItem(
                     'QRIS',
                     'Bayar menggunakan QRIS',
@@ -612,7 +598,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Pilihan GoPay
                   metodePembayaranItem(
                     'GoPay',
                     'Bayar menggunakan GoPay',
@@ -620,7 +605,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Pilihan Transfer Bank
                   metodePembayaranItem(
                     'Transfer Bank',
                     'BCA Virtual Account',
@@ -628,7 +612,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Pilihan DANA
                   metodePembayaranItem(
                     'DANA',
                     'Bayar menggunakan DANA',
@@ -655,7 +638,6 @@ class _PembayaranRentalPageState
                       CrossAxisAlignment.start,
                       children: [
 
-                        //Ini bagian Judul Ringkasan
                         const Text(
                           'Ringkasan Pembayaran',
                           style: TextStyle(
@@ -667,7 +649,6 @@ class _PembayaranRentalPageState
 
                         const SizedBox(height: 12),
 
-                        //Ini bagian Durasi
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment
@@ -694,7 +675,6 @@ class _PembayaranRentalPageState
 
                         const SizedBox(height: 8),
 
-                        //Ini bagian Akses
                         const Row(
                           mainAxisAlignment:
                           MainAxisAlignment
@@ -1030,7 +1010,6 @@ class _PembayaranRentalPageState
             mainAxisSize: MainAxisSize.min,
             children: [
 
-              //Ini bagian Icon Berhasil
               Container(
                 width: 55,
                 height: 55,
@@ -1049,7 +1028,6 @@ class _PembayaranRentalPageState
 
               const SizedBox(height: 15),
 
-              //Ini bagian Judul Berhasil
               const Text(
                 'Rental Berhasil',
                 textAlign: TextAlign.center,
@@ -1061,7 +1039,6 @@ class _PembayaranRentalPageState
 
               const SizedBox(height: 7),
 
-              //Ini bagian Keterangan Berhasil
               Text(
                 'Rental ${widget.buku.judul} berhasil dilakukan menggunakan $metodePembayaran.'
                 '${statusRental(transaksi, DateTime.now()) == 'Akan Dimulai' ? '\nRental akan aktif mulai ${formatTanggal(tanggalRental!)}.' : ''}',
@@ -1200,7 +1177,6 @@ class _PembayaranRentalPageState
         child: Row(
           children: [
 
-            //Ini bagian Icon Pembayaran
             Container(
               width: 36,
               height: 36,
@@ -1222,7 +1198,6 @@ class _PembayaranRentalPageState
 
             const SizedBox(width: 10),
 
-            //Ini bagian Nama Metode
             Expanded(
               child: Column(
                 crossAxisAlignment:
@@ -1251,7 +1226,6 @@ class _PembayaranRentalPageState
               ),
             ),
 
-            //Ini bagian Tanda Pilihan
             Icon(
               dipilih
                   ? Icons.check_circle

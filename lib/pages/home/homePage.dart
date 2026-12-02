@@ -205,7 +205,7 @@ class _HomePageState extends State<HomePage> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text(
-                  'Bab ${int.parse(data['bab']!) + 1} dari ${isiBacaan.length}',
+                  'Bagian ${int.parse(data['bab']!) + 1} dari ${ambilIsiBacaan(data['id']!).length}',
                 ),
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -299,7 +299,7 @@ class _HomePageState extends State<HomePage> {
                           if (selectedCategory != null) ...[
                             const SizedBox(height: 25),
                             _BookSection(
-                              // Key berbeda per kategori agar FutureBuilder memuat ulang
+                              // Key dibedakan per kategori agar buku kategori yang baru langsung dimuat
                               key: ValueKey(selectedCategory),
                               title: 'Kategori $selectedCategory',
                               books: bukuLokalKategori(selectedCategory!),
@@ -481,20 +481,14 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  //Ini bagian "Continue Reading", dengan buku terakhir kali dibaca
+  //Ini bagian Lanjutkan Membaca, berisi buku yang terakhir dibaca
   Widget _buildContinueCard(bool isMobile) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        gradient: const LinearGradient(
-          begin: Alignment.bottomLeft,
-          end: Alignment.topRight,
-          colors: [
-            Color(0xfff3f3f3),
-            Color(0xff5191ff),
-          ],
-        ),
+        // Warna biru muda polos (tanpa gradient) agar teks biru tetap jelas
+        color: const Color(0xffdfe9ff),
         boxShadow: const [
           BoxShadow(
             color: Colors.black12,
@@ -510,7 +504,7 @@ class _HomePageState extends State<HomePage> {
         CrossAxisAlignment.start,
         children: [
 
-          //Ini bagian Judul Continue Reading
+          //Ini bagian Judul Lanjutkan Membaca
           Row(
             children: [
               const Icon(
@@ -586,14 +580,14 @@ class _HomePageState extends State<HomePage> {
   Widget isiKartuBaca(Map<String, String> data, bool isMobile) {
     final int bab = int.parse(data['bab']!);
     // Progres sederhana: bab terakhir yang dibuka dibanding jumlah bab
-    final double progres = (bab + 1) / isiBacaan.length;
+    final int jumlahBagian = ambilIsiBacaan(data['id']!).length;
+    final double progres = (bab + 1) / jumlahBagian;
 
     return Row(
       crossAxisAlignment:
       CrossAxisAlignment.center,
       children: [
 
-        //Ini bagian Cover Buku
         ClipRRect(
           borderRadius:
           BorderRadius.circular(6),
@@ -608,7 +602,6 @@ class _HomePageState extends State<HomePage> {
           width: isMobile ? 12 : 15,
         ),
 
-        //Ini bagian Informasi Buku
         Expanded(
           child: Column(
             crossAxisAlignment:
@@ -641,7 +634,7 @@ class _HomePageState extends State<HomePage> {
 
               //Ini bagian Progress Membaca
               Text(
-                'Bab ${bab + 1} dari ${isiBacaan.length}',
+                'Bagian ${bab + 1} dari $jumlahBagian',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight:
@@ -726,7 +719,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  //Ini bagian "Category" atau genre
+  //Ini bagian Kategori
   Widget _buildCategorySection(
       bool isMobile,
       bool isTablet,
@@ -868,7 +861,6 @@ class _HomePageState extends State<HomePage> {
           mainAxisAlignment:
           MainAxisAlignment.spaceAround,
           children: [
-            //Ini Home
             _BottomMenu(
               icon: selectedMenu == 0
                   ? 'images/assets/home_btn_blue.png'
@@ -881,7 +873,6 @@ class _HomePageState extends State<HomePage> {
                 });
               },
             ),
-            //Ini Search/Exploration
             _BottomMenu(
               icon: selectedMenu == 1
                   ? 'images/assets/search_btn_blue.png'
@@ -897,7 +888,6 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            //Ini Collection
             _BottomMenu(
               icon: selectedMenu == 2
                   ? 'images/assets/book_btn_blue.png'
@@ -913,7 +903,6 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            //Ini Profile
             _BottomMenu(
               icon: selectedMenu == 3
                   ? 'images/assets/profile_btn_blue.png'
@@ -1358,9 +1347,9 @@ class _CollectionButton extends StatelessWidget {
 //Ini bagian dari section-section buku
 class _BookSection extends StatelessWidget {
   final String title;
-  //books = data lokal, dipakai langsung atau sebagai cadangan jika API gagal
+  //books berisi buku lokal, dipakai langsung atau sebagai cadangan jika API gagal
   final List<Map<String, String>> books;
-  //bukuApi = request Open Library untuk section ini (null jika section memakai data lokal)
+  //bukuApi berisi data dari Open Library (null jika section hanya memakai buku lokal)
   final Future<List<Book>>? bukuApi;
   final bool showSeeAll;
   final bool isMobile;
@@ -1547,7 +1536,7 @@ class _BookSection extends StatelessWidget {
   }
 }
 
-//Ini bagian book card yg membungkus buku
+//Ini bagian kartu buku
 class _BookCard
     extends StatelessWidget {
   final Map<String, String> buku;
@@ -1569,7 +1558,7 @@ class _BookCard
         width / rasioCover;
 
     return MouseRegion(
-      //Ini bagian agar cursor tetap normal
+      //Kursor berubah menjadi tanda klik saat diarahkan ke buku
       cursor: SystemMouseCursors.click,
 
       child: GestureDetector(
@@ -1582,7 +1571,6 @@ class _BookCard
             crossAxisAlignment:
             CrossAxisAlignment.start,
             children: [
-              //Ini bagian Cover Buku
               Container(
                 width: width,
                 height: imageHeight,
@@ -1607,7 +1595,6 @@ class _BookCard
 
               const SizedBox(height: 5),
 
-              //Ini bagian Judul Buku
               Text(
                 judul,
                 maxLines: 1,
@@ -1623,7 +1610,6 @@ class _BookCard
 
               const SizedBox(height: 1),
 
-              //Ini bagian Nama Penulis
               Text(
                 penulis,
                 maxLines: 1,

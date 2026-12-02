@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/book.dart';
 
-// =====================================================================
 // Daftar harga buku di aplikasi Libra
-// =====================================================================
 
 // Harga beli dan harga rental (7, 14, 30 hari) untuk setiap kategori harga
 const Map<String, int> daftarHargaBeli = {
@@ -94,9 +92,7 @@ String formatTanggal(String tanggalIso) {
   return '${tanggal.day} ${bulan[tanggal.month - 1]} ${tanggal.year}';
 }
 
-// =====================================================================
 // Status rental
-// =====================================================================
 
 // Tanggal tanpa jam, agar perhitungan hari tidak terpengaruh jam transaksi
 DateTime tanggalSaja(DateTime waktu) {
@@ -130,11 +126,9 @@ int sisaHariRental(Map<String, String> transaksi, DateTime sekarang) {
   return sisa < 0 ? 0 : sisa;
 }
 
-// =====================================================================
 // Migrasi data lama (buku_dimiliki dan buku_rental) ke riwayat_transaksi
-// =====================================================================
 
-// Masa rental pada sistem lama selalu 7 hari (konstanta lamaRental di kode lama)
+// Rental pada versi aplikasi sebelumnya selalu 7 hari
 const int durasiRentalLama = 7;
 
 // Menggabungkan data lama ke riwayat tanpa menggandakan data.
@@ -193,9 +187,7 @@ List<Map<String, String>> gabungkanDataLama(
   return hasil;
 }
 
-// =====================================================================
 // Service transaksi
-// =====================================================================
 
 // Semua transaksi (beli dan rental) disimpan di satu key 'riwayat_transaksi'
 // berupa List<String> berisi JSON. Buku Dimiliki, Rental Aktif, Riwayat, dan
@@ -255,8 +247,8 @@ class TransaksiService {
   }
 
   // Riwayat satu jenis transaksi ('beli' atau 'rental'), terbaru di atas.
-  // Tanggal berformat ISO sehingga bisa diurutkan sebagai teks;
-  // data impor pembelian tanpa tanggal otomatis berada di bawah.
+  // Tanggal disimpan dengan format tahun-bulan-tanggal, jadi bisa diurutkan seperti teks.
+  // Transaksi lama tanpa tanggal otomatis berada di bawah.
   Future<List<Map<String, String>>> getRiwayat(String jenis) async {
     final List<Map<String, String>> hasil =
         (await getSemua()).where((transaksi) => transaksi['jenis'] == jenis).toList();

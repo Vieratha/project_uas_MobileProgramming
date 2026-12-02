@@ -17,7 +17,7 @@ class InvoiceRentalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Transaksi lama hasil pemindahan data tidak punya nomor, harga, dan metode
+    // Transaksi lama (dari versi aplikasi sebelumnya) tidak punya nomor, harga, dan metode
     final bool tanpaNomor = transaksi['sumber'] == 'impor';
     final String harga = transaksi['harga'] ?? '';
     final String tanggal = formatTanggal(transaksi['tanggal'] ?? '');

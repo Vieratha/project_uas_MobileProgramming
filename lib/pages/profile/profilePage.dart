@@ -64,9 +64,8 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> gantiFoto() async {
     XFile? foto;
     try {
-      // Gambar diperkecil (maks 200px) agar teks base64 tidak terlalu besar untuk SharedPreferences.
-      // Avatar hanya tampil maks 64px, jadi 200px sudah cukup tajam.
-      // imageQuality hanya berpengaruh pada JPG; PNG tetap lossless sehingga ukurannya dibatasi lewat dimensi.
+      // Gambar diperkecil (maks 200px) agar data foto tidak terlalu besar saat disimpan.
+      // Foto profil hanya tampil kecil, jadi ukuran ini sudah cukup jelas.
       foto = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         maxWidth: 200,
@@ -74,8 +73,7 @@ class _ProfilePageState extends State<ProfilePage> {
         imageQuality: 70,
       );
     } catch (e) {
-      // Penyebab asli dicetak ke console agar mudah dicari, contoh: MissingPluginException
-      // muncul jika aplikasi hanya di-hot reload/restart setelah package image_picker ditambahkan
+      // Pesan error asli ditampilkan di console agar penyebabnya mudah dicari
       debugPrint('Gagal membuka pemilih foto: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -144,7 +142,6 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            //Ini bagian Beranda
             _BottomMenu(
               icon: selectedMenu == 0
                   ? 'images/assets/home_btn_blue.png'
@@ -161,7 +158,6 @@ class _ProfilePageState extends State<ProfilePage> {
               },
             ),
 
-            //Ini bagian Eksplorasi
             _BottomMenu(
               icon: selectedMenu == 1
                   ? 'images/assets/search_btn_blue.png'
@@ -178,7 +174,6 @@ class _ProfilePageState extends State<ProfilePage> {
               },
             ),
 
-            //Ini bagian Koleksi
             _BottomMenu(
               icon: selectedMenu == 2
                   ? 'images/assets/book_btn_blue.png'
@@ -195,7 +190,6 @@ class _ProfilePageState extends State<ProfilePage> {
               },
             ),
 
-            //Ini bagian Profil
             _BottomMenu(
               icon: selectedMenu == 3
                   ? 'images/assets/profile_btn_blue.png'
@@ -572,7 +566,6 @@ class _ProfileMenu extends StatelessWidget {
         ),
         child: Row(
           children: [
-            //Ini bagian Icon Menu
             Container(
               width: 38,
               height: 38,
@@ -589,7 +582,6 @@ class _ProfileMenu extends StatelessWidget {
 
             const SizedBox(width: 10),
 
-            //Ini bagian Informasi Menu
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

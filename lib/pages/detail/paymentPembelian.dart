@@ -89,7 +89,6 @@ class _PembayaranPembelianPageState
         backgroundColor: Colors.white,
         elevation: 0,
 
-        //Ini bagian Tombol Back
         leading: InkWell(
           onTap: () {
             Navigator.pop(context);
@@ -101,7 +100,6 @@ class _PembayaranPembelianPageState
           ),
         ),
 
-        //Ini bagian Judul AppBar
         title: const Column(
           crossAxisAlignment:
           CrossAxisAlignment.start,
@@ -148,7 +146,6 @@ class _PembayaranPembelianPageState
                     CrossAxisAlignment.start,
                     children: [
 
-                      //Ini bagian Cover Buku
                       SizedBox(
                         width: isMobile ? 70 : 85,
                         height: isMobile ? 95 : 115,
@@ -167,7 +164,6 @@ class _PembayaranPembelianPageState
                         width: isMobile ? 15 : 20,
                       ),
 
-                      //Ini bagian Detail Buku
                       Expanded(
                         child: Column(
                           crossAxisAlignment:
@@ -208,7 +204,6 @@ class _PembayaranPembelianPageState
 
                             const SizedBox(height: 8),
 
-                            //Ini bagian Harga Buku
                             Text(
                               formatRupiah(harga),
                               style: const TextStyle(
@@ -240,7 +235,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 10),
 
-                  //Ini bagian Input Nama
                   const Text(
                     'Nama Lengkap',
                     style: TextStyle(fontSize: 11),
@@ -258,7 +252,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Input Email
                   const Text(
                     'Email',
                     style: TextStyle(fontSize: 11),
@@ -277,7 +270,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Input Nomor Telepon
                   const Text(
                     'Nomor Telepon',
                     style: TextStyle(fontSize: 11),
@@ -296,7 +288,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Input Alamat
                   const Text(
                     'Alamat',
                     style: TextStyle(fontSize: 11),
@@ -330,7 +321,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 10),
 
-                  //Ini bagian Judul Buku
                   pilihanBuku(
                     'Judul Buku',
                     widget.buku.judul,
@@ -338,7 +328,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Nama Penulis
                   pilihanBuku(
                     'Nama Penulis',
                     widget.buku.penulis,
@@ -346,7 +335,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Kategori Buku
                   pilihanBuku(
                     'Kategori Buku',
                     widget.buku.subjek.isEmpty
@@ -430,7 +418,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 10),
 
-                  //Ini bagian Pilihan QRIS
                   metodePembayaranItem(
                     'QRIS',
                     'Bayar menggunakan QRIS',
@@ -438,7 +425,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Pilihan GoPay
                   metodePembayaranItem(
                     'GoPay',
                     'Bayar menggunakan GoPay',
@@ -446,7 +432,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Pilihan Transfer Bank
                   metodePembayaranItem(
                     'Transfer Bank',
                     'BCA Virtual Account',
@@ -454,7 +439,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Pilihan DANA
                   metodePembayaranItem(
                     'DANA',
                     'Bayar menggunakan DANA',
@@ -481,7 +465,6 @@ class _PembayaranPembelianPageState
                       CrossAxisAlignment.start,
                       children: [
 
-                        //Ini bagian Judul Ringkasan
                         const Text(
                           'Ringkasan Pembayaran',
                           style: TextStyle(
@@ -493,7 +476,6 @@ class _PembayaranPembelianPageState
 
                         const SizedBox(height: 12),
 
-                        //Ini bagian Harga Buku
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment
@@ -719,7 +701,6 @@ class _PembayaranPembelianPageState
             mainAxisSize: MainAxisSize.min,
             children: [
 
-              //Ini bagian Icon Berhasil
               Container(
                 width: 55,
                 height: 55,
@@ -737,7 +718,6 @@ class _PembayaranPembelianPageState
 
               const SizedBox(height: 15),
 
-              //Ini bagian Judul Berhasil
               const Text(
                 'Pembayaran Berhasil',
                 textAlign: TextAlign.center,
@@ -749,7 +729,6 @@ class _PembayaranPembelianPageState
 
               const SizedBox(height: 7),
 
-              //Ini bagian Keterangan Berhasil
               Text(
                 'Pembayaran ${widget.buku.judul} berhasil dilakukan menggunakan $metodePembayaran.',
                 textAlign: TextAlign.center,
@@ -887,7 +866,6 @@ class _PembayaranPembelianPageState
         child: Row(
           children: [
 
-            //Ini bagian Icon Pembayaran
             Container(
               width: 36,
               height: 36,
@@ -909,7 +887,6 @@ class _PembayaranPembelianPageState
 
             const SizedBox(width: 10),
 
-            //Ini bagian Nama Metode
             Expanded(
               child: Column(
                 crossAxisAlignment:
@@ -938,7 +915,6 @@ class _PembayaranPembelianPageState
               ),
             ),
 
-            //Ini bagian Tanda Pilihan
             Icon(
               dipilih
                   ? Icons.check_circle

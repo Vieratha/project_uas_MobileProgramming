@@ -138,7 +138,7 @@ class _TransactionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String harga = transaksi['harga'] ?? '';
-    // Data lama hasil impor tidak punya harga dan tanggal
+    // Transaksi lama (dari versi aplikasi sebelumnya) tidak punya harga dan tanggal
     final bool dataImpor = transaksi['sumber'] == 'impor';
 
     return Container(
@@ -151,7 +151,6 @@ class _TransactionCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          //Ini bagian Gambar Buku
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
             child: coverBuku(transaksi['gambar'] ?? '', 72, 105),
@@ -187,7 +186,6 @@ class _TransactionCard extends StatelessWidget {
                   ),
                 ),
 
-                //Ini bagian Judul Buku
                 Text(
                   transaksi['judul'] ?? '',
                   maxLines: 2,
@@ -198,7 +196,6 @@ class _TransactionCard extends StatelessWidget {
                   ),
                 ),
 
-                //Ini bagian Nama Penulis
                 Text(
                   transaksi['penulis'] ?? '',
                   maxLines: 1,

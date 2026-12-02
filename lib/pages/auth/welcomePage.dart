@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'loginPage.dart';
 import 'signupPage.dart';
 
+// Halaman pertama saat aplikasi dibuka, berisi pilihan Masuk atau Daftar
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 

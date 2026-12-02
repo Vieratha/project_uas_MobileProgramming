@@ -50,7 +50,6 @@ class KoleksiPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      //Ini bagian Judul Collection
                       const Text(
                         'Koleksi',
                         style: TextStyle(
@@ -62,7 +61,6 @@ class KoleksiPage extends StatelessWidget {
 
                       const SizedBox(height: 2),
 
-                      //Ini bagian Subtitle Collection
                       const Text(
                         'Lihat dan Baca Koleksi Bukumu',
                         style: TextStyle(
@@ -162,7 +160,6 @@ class KoleksiPage extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              //Ini bagian Icon Buku Dimiliki
               Container(
                 width: 42,
                 height: 42,
@@ -241,7 +238,6 @@ class KoleksiPage extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-                //Ini bagian Garis Pembatas Buku Dimiliki
                 Container(
                   height: 1,
                   width: double.infinity,
@@ -278,7 +274,6 @@ class KoleksiPage extends StatelessWidget {
                       ),
                     ),
 
-                    //Ini bagian Tombol Panah Buku Dimiliki
                     MouseRegion(
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
@@ -340,7 +335,6 @@ class KoleksiPage extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              //Ini bagian Icon Rental Aktif
               Container(
                 width: 42,
                 height: 42,
@@ -420,7 +414,6 @@ class KoleksiPage extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-                //Ini bagian Garis Pembatas Rental
                 Container(
                   height: 1,
                   width: double.infinity,
@@ -464,7 +457,6 @@ class KoleksiPage extends StatelessWidget {
                       ),
                     ),
 
-                    //Ini bagian Tombol Panah Rental
                     MouseRegion(
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
@@ -525,7 +517,6 @@ class KoleksiPage extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            //Ini bagian Beranda
             _BottomMenu(
               icon: 'images/assets/home_btn.png',
               label: 'Beranda',
@@ -540,7 +531,6 @@ class KoleksiPage extends StatelessWidget {
               },
             ),
 
-            //Ini bagian Eksplorasi
             _BottomMenu(
               icon: 'images/assets/search_btn.png',
               label: 'Eksplorasi',
@@ -556,7 +546,6 @@ class KoleksiPage extends StatelessWidget {
               },
             ),
 
-            //Ini bagian Koleksi
             _BottomMenu(
               icon: 'images/assets/book_btn_blue.png',
               label: 'Koleksi',
@@ -564,7 +553,6 @@ class KoleksiPage extends StatelessWidget {
               onTap: () {},
             ),
 
-            //Ini bagian Profil
             _BottomMenu(
               icon: 'images/assets/profile_btn.png',
               label: 'Profil',
@@ -611,7 +599,6 @@ class _BottomMenu extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            //Ini bagian Icon Navbar
             Image.asset(
               icon,
               width: 27,
@@ -620,7 +607,6 @@ class _BottomMenu extends StatelessWidget {
 
             const SizedBox(height: 2),
 
-            //Ini bagian Label Navbar
             Text(
               label,
               style: TextStyle(
