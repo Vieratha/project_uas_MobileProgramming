@@ -582,12 +582,27 @@ class _HomePageState extends State<HomePage> {
                       width: isMobile ? 115 : 130,
                       height: 32,
                       child: ElevatedButton.icon(
-                        onPressed: () {
+                        // Membuka buku terakhir yang dibaca (dari progres yang tersimpan)
+                        onPressed: () async {
+                          final Map<String, String>? terakhir =
+                              await ambilProgresTerakhir();
+                          if (!mounted) return;
+                          if (terakhir == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Belum ada buku yang sedang dibaca. Buka Detail Buku lalu tekan Baca.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                              const BacaNovelPage(),
+                              builder: (context) => BacaNovelPage(
+                                buku: Book.fromMap(terakhir),
+                              ),
                             ),
                           );
                         },

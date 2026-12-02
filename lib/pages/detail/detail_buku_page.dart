@@ -5,6 +5,7 @@ import '../../services/database_service.dart';
 import '../../services/transaksi_service.dart';
 import '../../utils/ukuran_buku.dart';
 import '../exploration/cari_buku_online_page.dart';
+import 'bacaNovelPage.dart';
 import 'paymentPembelian.dart';
 import 'paymentRental.dart';
 
@@ -31,11 +32,14 @@ class DetailBukuPage extends StatefulWidget {
 class _DetailBukuPageState extends State<DetailBukuPage> {
   final TransaksiService transaksiService = TransaksiService();
   late Future<String> deskripsi;
+  // true jika buku sudah dibeli atau rental-nya sedang aktif (menentukan label tombol Baca)
+  late Future<bool> aksesPenuh;
 
   @override
   void initState() {
     super.initState();
     deskripsi = ambilDeskripsi();
+    aksesPenuh = cekAksesPenuh(widget.buku.id);
   }
 
   // Deskripsi lengkap tidak ikut di hasil pencarian, jadi diambil terpisah dari API.
@@ -52,11 +56,16 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  void bukaHalaman(Widget halaman) {
-    Navigator.push(
+  // Setelah kembali (misalnya selesai membeli), hak akses baca dicek ulang
+  Future<void> bukaHalaman(Widget halaman) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => halaman),
     );
+    if (!mounted) return;
+    setState(() {
+      aksesPenuh = cekAksesPenuh(widget.buku.id);
+    });
   }
 
   // Semua buku dibeli lewat halaman Pembayaran Pembelian (layout UTS)
@@ -249,6 +258,37 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                     const SizedBox(width: 12),
                     tombol('Rental', const Color(0xff35ad78), rentalBuku),
                   ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // Tombol Baca: semua bab jika punya akses, selain itu hanya cuplikan Bab 1
+                FutureBuilder<bool>(
+                  future: aksesPenuh,
+                  builder: (context, snapshot) {
+                    final bool penuh = snapshot.data ?? false;
+                    return SizedBox(
+                      width: double.infinity,
+                      height: 42,
+                      child: OutlinedButton.icon(
+                        onPressed: () => bukaHalaman(
+                          BacaNovelPage(buku: widget.buku, dariDetail: true),
+                        ),
+                        icon: Icon(penuh ? Icons.menu_book : Icons.chrome_reader_mode_outlined),
+                        label: Text(
+                          penuh ? 'Baca Buku' : 'Baca Cuplikan',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xff3164ff),
+                          side: const BorderSide(color: Color(0xff3164ff)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
 
                 // Tombol Simpan ke Koleksi disembunyikan sementara,
