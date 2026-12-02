@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
-import '../profile/riwayatRentalPage.dart';
+import '../../models/book.dart';
+import '../../services/akun_service.dart';
+import '../../services/transaksi_service.dart';
+import '../exploration/cari_buku_online_page.dart';
+import '../profile/invoiceRentalPage.dart';
 
+// Halaman rental dari UTS, sekarang dipakai untuk semua buku.
+// Harga mengikuti kategori buku dan durasi yang dipilih.
 class PembayaranRentalPage extends StatefulWidget {
-  const PembayaranRentalPage({super.key});
+  final Book buku;
+
+  const PembayaranRentalPage({super.key, required this.buku});
 
   @override
   State<PembayaranRentalPage> createState() =>
@@ -18,6 +26,48 @@ class _PembayaranRentalPageState
   String? metodePembayaran;
 
   DateTime? tanggalRental;
+
+  // Controller agar isi form bisa dibaca saat pembayaran
+  final TextEditingController namaController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController teleponController = TextEditingController();
+  final TextEditingController alamatController = TextEditingController();
+
+  bool sedangMenyimpan = false;
+
+  // Contoh: '14 Hari' menjadi 14
+  int get durasiHari => int.parse(durasiRental.split(' ').first);
+
+  int get harga => hargaRental(widget.buku.subjek, durasiHari);
+
+  @override
+  void initState() {
+    super.initState();
+    isiDataAkun();
+  }
+
+  // Form diisi otomatis dari data akun, pengguna tetap bisa mengubahnya
+  Future<void> isiDataAkun() async {
+    final AkunService akun = AkunService();
+    final String nama = await akun.getNama();
+    final String email = await akun.getEmail();
+    final String telepon = await akun.getNomorHandphone();
+    if (!mounted) return;
+    setState(() {
+      namaController.text = nama;
+      emailController.text = email;
+      teleponController.text = telepon;
+    });
+  }
+
+  @override
+  void dispose() {
+    namaController.dispose();
+    emailController.dispose();
+    teleponController.dispose();
+    alamatController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -107,9 +157,10 @@ class _PembayaranRentalPageState
                         child: ClipRRect(
                           borderRadius:
                           BorderRadius.circular(8),
-                          child: Image.asset(
-                            'images/assets/rumahlebah.jpg',
-                            fit: BoxFit.cover,
+                          child: coverBuku(
+                            widget.buku.gambar,
+                            double.infinity,
+                            double.infinity,
                           ),
                         ),
                       ),
@@ -126,7 +177,7 @@ class _PembayaranRentalPageState
                           children: [
 
                             Text(
-                              'Rumah Lebah',
+                              widget.buku.judul,
                               style: TextStyle(
                                 fontSize:
                                 isMobile ? 18 : 21,
@@ -137,9 +188,9 @@ class _PembayaranRentalPageState
 
                             const SizedBox(height: 5),
 
-                            const Text(
-                              'Ruwi Meita',
-                              style: TextStyle(
+                            Text(
+                              widget.buku.penulis,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 color: Colors.grey,
                               ),
@@ -147,9 +198,11 @@ class _PembayaranRentalPageState
 
                             const SizedBox(height: 5),
 
-                            const Text(
-                              'Dirilis 30 Sep 2019',
-                              style: TextStyle(
+                            Text(
+                              widget.buku.tahun.isEmpty
+                                  ? 'Tahun terbit tidak tersedia'
+                                  : 'Terbit ${widget.buku.tahun}',
+                              style: const TextStyle(
                                 fontSize: 11,
                                 color: Colors.grey,
                               ),
@@ -183,8 +236,9 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
-                    decoration: InputDecoration(
+                  TextField(
+                    controller: namaController,
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -200,8 +254,10 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
-                    decoration: InputDecoration(
+                  TextField(
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -217,8 +273,10 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
-                    decoration: InputDecoration(
+                  TextField(
+                    controller: teleponController,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -234,13 +292,15 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  const TextField(
+                  // Buku rental hanya dibaca di aplikasi, jadi alamat tidak wajib
+                  TextField(
+                    controller: alamatController,
                     maxLines: 2,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       isDense: true,
                       hintText:
-                      'Masukkan alamat',
+                      'Masukkan alamat (opsional)',
                     ),
                   ),
 
@@ -262,7 +322,7 @@ class _PembayaranRentalPageState
                   //Ini bagian Judul Buku
                   pilihanBuku(
                     'Judul Buku',
-                    'Rumah Lebah',
+                    widget.buku.judul,
                   ),
 
                   const SizedBox(height: 8),
@@ -270,7 +330,7 @@ class _PembayaranRentalPageState
                   //Ini bagian Nama Penulis
                   pilihanBuku(
                     'Nama Penulis',
-                    'Ruwi Meita',
+                    widget.buku.penulis,
                   ),
 
                   const SizedBox(height: 8),
@@ -278,7 +338,16 @@ class _PembayaranRentalPageState
                   //Ini bagian Kategori Buku
                   pilihanBuku(
                     'Kategori Buku',
-                    'Fiksi',
+                    widget.buku.subjek.isEmpty
+                        ? 'Genre tidak tersedia'
+                        : widget.buku.subjek,
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  pilihanBuku(
+                    'Kategori Harga',
+                    kategoriHarga(widget.buku.subjek),
                   ),
 
                   const SizedBox(height: 15),
@@ -404,7 +473,7 @@ class _PembayaranRentalPageState
                       alignment:
                       Alignment.centerLeft,
                       child: Text(
-                        hargaRental(),
+                        teksHargaRental(),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -414,11 +483,19 @@ class _PembayaranRentalPageState
                     ),
                   ),
 
+                  const Text(
+                    'Harga simulasi aplikasi, berubah sesuai durasi',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.grey,
+                    ),
+                  ),
+
                   const SizedBox(height: 8),
 
                   //Ini bagian Tanggal Rental
                   const Text(
-                    'Tanggal Rental',
+                    'Tanggal Mulai Rental',
                     style: TextStyle(fontSize: 11),
                   ),
 
@@ -457,7 +534,7 @@ class _PembayaranRentalPageState
                           Expanded(
                             child: Text(
                               tanggalRental == null
-                                  ? 'Pilih tanggal rental'
+                                  ? 'Pilih tanggal mulai rental'
                                   : formatTanggal(
                                 tanggalRental!,
                               ),
@@ -643,6 +720,36 @@ class _PembayaranRentalPageState
 
                         const SizedBox(height: 8),
 
+                        //Ini bagian Periode Rental
+                        Row(
+                          mainAxisAlignment:
+                          MainAxisAlignment
+                              .spaceBetween,
+                          children: [
+                            const Text(
+                              'Periode',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color:
+                                Colors.grey,
+                              ),
+                            ),
+                            Text(
+                              tanggalRental == null
+                                  ? '-'
+                                  : '${formatTanggal(tanggalRental!)} - '
+                                    '${formatTanggal(tanggalRental!.add(Duration(days: durasiHari)))}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight:
+                                FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 8),
+
                         //Ini bagian Harga Rental
                         Row(
                           mainAxisAlignment:
@@ -658,7 +765,7 @@ class _PembayaranRentalPageState
                               ),
                             ),
                             Text(
-                              hargaRental(),
+                              teksHargaRental(),
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight:
@@ -689,7 +796,7 @@ class _PembayaranRentalPageState
                               ),
                             ),
                             Text(
-                              hargaRental(),
+                              teksHargaRental(),
                               style: const TextStyle(
                                 fontSize: 17,
                                 color:
@@ -708,7 +815,10 @@ class _PembayaranRentalPageState
                           width: double.infinity,
                           height: 42,
                           child: InkWell(
-                            onTap: prosesRental,
+                            // Dinonaktifkan selama menyimpan agar transaksi tidak tersimpan dua kali
+                            onTap: sedangMenyimpan
+                                ? null
+                                : prosesRental,
                             borderRadius:
                             BorderRadius.circular(7),
                             child: Container(
@@ -794,33 +904,76 @@ class _PembayaranRentalPageState
         '${tanggal.year}';
   }
 
-  //Ini bagian Menentukan Harga Rental
-  String hargaRental() {
-    if (durasiRental == '7 Hari') {
-      return 'Rp 10.000';
-    }
+  //Ini bagian Menentukan Harga Rental (dari kategori buku dan durasi)
+  String teksHargaRental() {
+    return formatRupiah(harga);
+  }
 
-    if (durasiRental == '14 Hari') {
-      return 'Rp 20.000';
+  // Mengecek isi form, mengembalikan pesan kesalahan atau null jika sudah benar
+  String? cekForm() {
+    if (namaController.text.trim().isEmpty) {
+      return 'Nama lengkap wajib diisi.';
     }
+    final String email = emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      return 'Masukkan email yang valid.';
+    }
+    if (teleponController.text.trim().isEmpty) {
+      return 'Nomor telepon wajib diisi.';
+    }
+    if (tanggalRental == null) {
+      return 'Silakan pilih tanggal mulai rental terlebih dahulu.';
+    }
+    if (metodePembayaran == null) {
+      return 'Silakan pilih metode pembayaran terlebih dahulu.';
+    }
+    return null;
+  }
 
-    return 'Rp 35.000';
+  // Dialog konfirmasi sebelum transaksi disimpan, true jika pengguna menekan Bayar
+  Future<bool> konfirmasiPembayaran() async {
+    final bool? setuju = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Konfirmasi Pembayaran'),
+          content: Text(
+            'Rental "${widget.buku.judul}" selama $durasiRental '
+            'mulai ${formatTanggal(tanggalRental!)}.\n'
+            'Total ${teksHargaRental()} dengan $metodePembayaran.\n\n'
+            'Ini pembayaran simulasi.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Bayar'),
+            ),
+          ],
+        );
+      },
+    );
+    return setuju == true;
   }
 
   //Ini bagian Proses Rental
-  void prosesRental() {
+  Future<void> prosesRental() async {
 
-    //Ini bagian Mengecek Tanggal Rental
-    if (tanggalRental == null) {
+    //Ini bagian Mengecek Form, Tanggal, dan Metode Pembayaran
+    final String? pesanSalah = cekForm();
+    if (pesanSalah != null) {
       showDialog(
         context: context,
         builder: (context) {
           return AlertDialog(
             title: const Text(
-              'Tanggal Rental',
+              'Data Belum Lengkap',
             ),
-            content: const Text(
-              'Silakan pilih tanggal rental terlebih dahulu.',
+            content: Text(
+              pesanSalah,
             ),
             actions: [
               TextButton(
@@ -839,34 +992,25 @@ class _PembayaranRentalPageState
       return;
     }
 
-    //Ini bagian Mengecek Metode Pembayaran
-    if (metodePembayaran == null) {
-      showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            title: const Text(
-              'Metode Pembayaran',
-            ),
-            content: const Text(
-              'Silakan pilih metode pembayaran terlebih dahulu.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text(
-                  'OK',
-                ),
-              ),
-            ],
-          );
-        },
-      );
+    // Transaksi baru disimpan setelah pengguna menekan Bayar
+    if (!await konfirmasiPembayaran()) return;
 
-      return;
-    }
+    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
+    setState(() {
+      sedangMenyimpan = true;
+    });
+    final Map<String, String> transaksi = await TransaksiService().rental(
+      buku: widget.buku,
+      durasi: durasiHari,
+      tanggalMulai: tanggalRental!,
+      metode: metodePembayaran!,
+      akses: aksesBuku == 'online' ? 'Baca Online' : 'Baca Offline',
+      nama: namaController.text.trim(),
+      email: emailController.text.trim(),
+      telepon: teleponController.text.trim(),
+      alamat: alamatController.text.trim(),
+    );
+    if (!mounted) return;
 
     //Ini bagian Pop Up Rental Berhasil
     showDialog(
@@ -911,7 +1055,7 @@ class _PembayaranRentalPageState
 
               //Ini bagian Keterangan Berhasil
               Text(
-                'Rental Rumah Lebah berhasil dilakukan menggunakan $metodePembayaran.',
+                'Rental ${widget.buku.judul} berhasil dilakukan menggunakan $metodePembayaran.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 11,
@@ -925,7 +1069,7 @@ class _PembayaranRentalPageState
       },
     );
 
-    //Ini bagian Memindahkan ke Riwayat Rental
+    //Ini bagian Memindahkan ke Invoice Rental
     Future.delayed(
       const Duration(seconds: 2),
           () {
@@ -939,7 +1083,7 @@ class _PembayaranRentalPageState
           context,
           MaterialPageRoute(
             builder: (context) =>
-            const RiwayatRentalPage(),
+                InvoiceRentalPage(transaksi: transaksi),
           ),
         );
       },

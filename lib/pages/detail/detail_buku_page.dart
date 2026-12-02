@@ -52,36 +52,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  // Dialog konfirmasi, mengembalikan true jika pengguna menekan tombol setuju
-  Future<bool> konfirmasi(String judul, String isi, String tombol) async {
-    final bool? setuju = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(judul),
-          content: Text(isi),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(tombol),
-            ),
-          ],
-        );
-      },
-    );
-    return setuju == true;
-  }
-
-  // Rental Rumah Lebah masih memakai halaman pembayaran rental dari UTS
-  bool get pakaiPembayaranUts => widget.buku.id == 'rumah-lebah';
-
-  // Durasi rental sementara dari dialog (pilihan durasi ada di halaman Pembayaran Rental)
-  static const int durasiDialog = 7;
-
   void bukaHalaman(Widget halaman) {
     Navigator.push(
       context,
@@ -98,33 +68,18 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     bukaHalaman(PembayaranPembelianPage(buku: widget.buku));
   }
 
-  // Simulasi rental: buku masuk ke Rental Aktif selama durasiDialog hari
+  // Semua buku dirental lewat halaman Pembayaran Rental (layout UTS)
   Future<void> rentalBuku() async {
-    if (pakaiPembayaranUts) {
-      bukaHalaman(const PembayaranRentalPage());
-      return;
-    }
-
     if (await transaksiService.sudahDimiliki(widget.buku.id)) {
       tampilkanPesan('Buku ini sudah kamu miliki, tidak perlu dirental');
       return;
     }
+    // Rental yang masih Akan Dimulai atau Aktif tidak boleh dibuat lagi
     if (await transaksiService.sedangDirental(widget.buku.id)) {
-      tampilkanPesan('Buku ini sedang kamu rental');
+      tampilkanPesan('Buku ini masih punya rental yang aktif atau terjadwal');
       return;
     }
-
-    final bool setuju = await konfirmasi(
-      'Rental Buku',
-      'Rental "${widget.buku.judul}" selama $durasiDialog hari '
-          '(${formatRupiah(hargaRental(widget.buku.subjek, durasiDialog))})?'
-          '\n\nHarga simulasi aplikasi, tidak ada pembayaran sungguhan.',
-      'Rental',
-    );
-    if (!setuju) return;
-
-    await transaksiService.rental(widget.buku);
-    tampilkanPesan('Buku masuk ke Rental Aktif selama $durasiDialog hari');
+    bukaHalaman(PembayaranRentalPage(buku: widget.buku));
   }
 
   Future<void> simpanKeKoleksi(BuildContext context) async {
@@ -295,13 +250,16 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                       beliBuku,
                     ),
                     const SizedBox(width: 12),
-                    tombol('Rental $durasiDialog Hari', const Color(0xff35ad78), rentalBuku),
+                    tombol('Rental', const Color(0xff35ad78), rentalBuku),
                   ],
                 ),
                 const SizedBox(height: 6),
                 // Harga bukan harga toko sungguhan, ditentukan dari kategori genre buku
                 Text(
-                  'Harga simulasi aplikasi · ${kategoriHarga(buku.subjek)}',
+                  'Harga simulasi aplikasi · ${kategoriHarga(buku.subjek)}\n'
+                  'Rental: ${formatRupiah(hargaRental(buku.subjek, 7))} (7 hari) · '
+                  '${formatRupiah(hargaRental(buku.subjek, 14))} (14 hari) · '
+                  '${formatRupiah(hargaRental(buku.subjek, 30))} (30 hari)',
                   style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
 

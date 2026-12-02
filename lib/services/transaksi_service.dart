@@ -330,12 +330,21 @@ class TransaksiService {
     return transaksi;
   }
 
-  // Rental sementara dari dialog di Detail Buku (7 hari, mulai hari ini).
-  // Akan diganti halaman Pembayaran Rental pada tahap berikutnya.
-  Future<void> rental(Book buku) async {
-    const int durasi = 7;
-    final DateTime mulai = tanggalSaja(DateTime.now());
-    await simpanTransaksi({
+  // Menyimpan transaksi rental dari halaman Pembayaran Rental.
+  // Tanggal berakhir = tanggal mulai + durasi, harga final ikut disimpan.
+  Future<Map<String, String>> rental({
+    required Book buku,
+    required int durasi,
+    required DateTime tanggalMulai,
+    required String metode,
+    required String akses,
+    required String nama,
+    required String email,
+    required String telepon,
+    required String alamat,
+  }) async {
+    final DateTime mulai = tanggalSaja(tanggalMulai);
+    final Map<String, String> transaksi = {
       ...buku.keMap(),
       'idTransaksi': buatIdTransaksi(),
       'jenis': 'rental',
@@ -344,10 +353,17 @@ class TransaksiService {
       'tanggal': DateTime.now().toIso8601String(),
       'harga': '${hargaRental(buku.subjek, durasi)}',
       'kategoriHarga': kategoriHarga(buku.subjek),
-      'metode': '',
+      'metode': metode,
+      'akses': akses,
+      'nama': nama,
+      'email': email,
+      'telepon': telepon,
+      'alamat': alamat,
       'durasi': '$durasi',
       'tanggalMulai': mulai.toIso8601String(),
-      'tanggalBerakhir': mulai.add(const Duration(days: durasi)).toIso8601String(),
-    });
+      'tanggalBerakhir': mulai.add(Duration(days: durasi)).toIso8601String(),
+    };
+    await simpanTransaksi(transaksi);
+    return transaksi;
   }
 }

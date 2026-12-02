@@ -1,24 +1,30 @@
 
 import 'package:flutter/material.dart';
+import '../../services/transaksi_service.dart';
+import '../exploration/cari_buku_online_page.dart';
 
+// Invoice dibuat dari satu data transaksi rental di riwayat_transaksi
 class InvoiceRentalPage extends StatelessWidget {
-  final String imagePath;
-  final String title;
-  final String author;
-  final String category;
-  final String price;
+  final Map<String, String> transaksi;
 
   const InvoiceRentalPage({
     super.key,
-    required this.imagePath,
-    required this.title,
-    required this.author,
-    required this.category,
-    required this.price,
+    required this.transaksi,
   });
+
+  // Data yang tidak tercatat (misalnya data lama hasil impor) ditampilkan '-'
+  String isi(String key) {
+    final String nilai = transaksi[key] ?? '';
+    return nilai.isEmpty ? '-' : nilai;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final bool dataImpor = transaksi['sumber'] == 'impor';
+    final String harga = transaksi['harga'] ?? '';
+    // Status dihitung ulang dari tanggal yang tersimpan setiap kali invoice dibuka
+    final String status = statusRental(transaksi, DateTime.now());
+    final int sisa = sisaHariRental(transaksi, DateTime.now());
     return Scaffold(
       backgroundColor: Colors.white,
 
@@ -99,17 +105,22 @@ class InvoiceRentalPage extends StatelessWidget {
                           color: Color(0xff3164ff),
                         ),
                       ),
-                      const Text(
-                        '#INV18563729',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                      // ID data impor bisa panjang, jadi lebarnya dibatasi agar turun ke baris baru
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 150),
+                        child: Text(
+                          '#${transaksi['idTransaksi']}',
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 3),
-                      const Text(
-                        '2 Juni 2026',
-                        style: TextStyle(
+                      Text(
+                        formatTanggal(transaksi['tanggal'] ?? ''),
+                        style: const TextStyle(
                           fontSize: 9,
                         ),
                       ),
@@ -124,28 +135,9 @@ class InvoiceRentalPage extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 72,
-                    height: 105,
-                    clipBehavior: Clip.hardEdge,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: Image.asset(
-                      imagePath,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: 72,
-                          height: 105,
-                          color: Colors.grey.shade200,
-                          child: const Icon(
-                            Icons.book,
-                            size: 35,
-                          ),
-                        );
-                      },
-                    ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: coverBuku(transaksi['gambar'] ?? '', 72, 105),
                   ),
 
                   const SizedBox(width: 12),
@@ -155,7 +147,7 @@ class InvoiceRentalPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
+                          transaksi['judul'] ?? '',
                           style: const TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.bold,
@@ -165,7 +157,7 @@ class InvoiceRentalPage extends StatelessWidget {
                         const SizedBox(height: 3),
 
                         Text(
-                          author,
+                          transaksi['penulis'] ?? '',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.grey,
@@ -175,7 +167,9 @@ class InvoiceRentalPage extends StatelessWidget {
                         const SizedBox(height: 8),
 
                         Text(
-                          category,
+                          (transaksi['subjek'] ?? '').isEmpty
+                              ? 'Genre tidak tersedia'
+                              : transaksi['subjek']!,
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -201,20 +195,25 @@ class InvoiceRentalPage extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              const _RentalRow(
+              _RentalRow(
                 title: 'Nama Lengkap',
-                value: 'Ben',
+                value: isi('nama'),
               ),
 
-              const _RentalRow(
+              _RentalRow(
                 title: 'Email',
-                value: 'ben12@gmail.com',
+                value: isi('email'),
                 underline: true,
               ),
 
-              const _RentalRow(
+              _RentalRow(
                 title: 'Nomor Telepon',
-                value: '+62 819 3337 8485',
+                value: isi('telepon'),
+              ),
+
+              _RentalRow(
+                title: 'Akses Buku',
+                value: isi('akses'),
               ),
 
               const Divider(),
@@ -231,21 +230,27 @@ class InvoiceRentalPage extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              const _RentalRow(
+              _RentalRow(
                 title: 'Durasi Rental',
-                value: '7 Hari',
+                value: '${transaksi['durasi']} Hari',
                 boldValue: true,
               ),
 
-              const _RentalRow(
-                title: 'Tanggal Rental',
-                value: '2 Juni 2026',
+              _RentalRow(
+                title: 'Tanggal Mulai',
+                value: formatTanggal(transaksi['tanggalMulai'] ?? ''),
                 boldValue: true,
               ),
 
-              const _RentalRow(
-                title: 'Tanggal Jatuh Tempo',
-                value: '9 Juni 2026',
+              _RentalRow(
+                title: 'Tanggal Berakhir',
+                value: formatTanggal(transaksi['tanggalBerakhir'] ?? ''),
+                boldValue: true,
+              ),
+
+              _RentalRow(
+                title: 'Status Rental',
+                value: status == 'Selesai' ? status : '$status ($sisa hari lagi)',
                 boldValue: true,
               ),
 
@@ -265,7 +270,8 @@ class InvoiceRentalPage extends StatelessWidget {
                   const Spacer(),
 
                   Text(
-                    price,
+                    // Harga data lama tidak diketahui, jadi tidak dikarang
+                    harga.isEmpty ? 'Tidak tercatat' : formatRupiah(int.parse(harga)),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -275,16 +281,25 @@ class InvoiceRentalPage extends StatelessWidget {
                 ],
               ),
 
+              if (harga.isNotEmpty)
+                Text(
+                  'Harga simulasi aplikasi (${isi('kategoriHarga')})',
+                  style: const TextStyle(
+                    fontSize: 9,
+                    color: Colors.grey,
+                  ),
+                ),
+
               const SizedBox(height: 10),
 
-              const _RentalRow(
+              _RentalRow(
                 title: 'Metode Pembayaran',
-                value: 'OVO',
+                value: isi('metode'),
               ),
 
-              const _RentalRow(
+              _RentalRow(
                 title: 'Status Pembayaran',
-                value: 'Berhasil',
+                value: isi('status'),
                 status: true,
               ),
 
@@ -317,29 +332,37 @@ class InvoiceRentalPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Terima Kasih!',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Text(
+                          const Text(
                             'Rental buku telah berhasil.',
                             style: TextStyle(
                               fontSize: 10,
                             ),
                           ),
-                          Text(
-                            'Buku dapat diakses di menu Koleksi Saya.',
+                          const Text(
+                            'Selama masa rental, buku ada di menu Koleksi > Rental Aktif.',
                             style: TextStyle(
                               fontSize: 10,
                             ),
                           ),
+                          if (dataImpor)
+                            const Text(
+                              'Data lama (impor): harga, metode, dan data penyewa tidak tercatat.',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -383,9 +406,10 @@ class _RentalRow extends StatelessWidget {
             ),
           ),
 
-          const Spacer(),
+          const SizedBox(width: 16),
 
-          if (status)
+          if (status) ...[
+            const Spacer(),
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 15,
@@ -403,18 +427,21 @@ class _RentalRow extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            )
-          else
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: boldValue
-                    ? FontWeight.bold
-                    : FontWeight.normal,
-                decoration: underline
-                    ? TextDecoration.underline
-                    : TextDecoration.none,
+            ),
+          ] else
+            Expanded(
+              child: Text(
+                value,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: boldValue
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  decoration: underline
+                      ? TextDecoration.underline
+                      : TextDecoration.none,
+                ),
               ),
             ),
         ],

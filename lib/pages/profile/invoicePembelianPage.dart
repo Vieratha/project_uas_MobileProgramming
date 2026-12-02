@@ -104,11 +104,16 @@ class InvoicePembelianPage extends StatelessWidget {
                           color: Color(0xff3164ff),
                         ),
                       ),
-                      Text(
-                        '#${transaksi['idTransaksi']}',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                      // ID data impor bisa panjang, jadi lebarnya dibatasi agar turun ke baris baru
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 150),
+                        child: Text(
+                          '#${transaksi['idTransaksi']}',
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 3),

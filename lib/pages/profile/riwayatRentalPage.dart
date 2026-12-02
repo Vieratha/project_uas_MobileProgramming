@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
+import '../../services/transaksi_service.dart';
+import '../exploration/cari_buku_online_page.dart';
 import 'invoiceRentalPage.dart';
 import 'riwayatPembelianPage.dart';
 
-class RiwayatRentalPage extends StatelessWidget {
+class RiwayatRentalPage extends StatefulWidget {
   const RiwayatRentalPage({super.key});
+
+  @override
+  State<RiwayatRentalPage> createState() => _RiwayatRentalPageState();
+}
+
+class _RiwayatRentalPageState extends State<RiwayatRentalPage> {
+  late final Future<List<Map<String, String>>> riwayatRental = ambilRiwayat();
+
+  // Hanya transaksi rental, diurutkan dari tanggal transaksi terbaru
+  Future<List<Map<String, String>>> ambilRiwayat() async {
+    final List<Map<String, String>> semua = await TransaksiService().getSemua();
+    final List<Map<String, String>> rental =
+        semua.where((transaksi) => transaksi['jenis'] == 'rental').toList();
+    // Tanggal berformat ISO, jadi bisa dibandingkan sebagai teks
+    rental.sort((a, b) => (b['tanggal'] ?? '').compareTo(a['tanggal'] ?? ''));
+    return rental;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,34 +104,31 @@ class RiwayatRentalPage extends StatelessWidget {
 
           //Ini bagian Daftar Riwayat Rental
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: const [
-                _RentalTransactionCard(
-                  image: 'images/assets/letthemtheory.jpg',
-                  title: 'The Let Them Theory',
-                  author: 'Mel Robbins',
-                  duration: 'Rental • 7 Hari',
-                  price: 'Rp10.000',
-                  date: '2 Jun 2026',
-                ),
-                _RentalTransactionCard(
-                  image: 'images/assets/cintabedausia.png',
-                  title: 'Cinta Beda Usia',
-                  author: 'Nev Nov',
-                  duration: 'Rental • 30 Hari',
-                  price: 'Rp35.000',
-                  date: '19 Mei 2026',
-                ),
-                _RentalTransactionCard(
-                  image: 'images/assets/toloverelease.png',
-                  title: 'To Love, Release',
-                  author: 'Pipit Chie',
-                  duration: 'Rental • 30 Hari',
-                  price: 'Rp35.000',
-                  date: '16 Mei 2026',
-                ),
-              ],
+            child: FutureBuilder<List<Map<String, String>>>(
+              future: riwayatRental,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final List<Map<String, String>> daftar = snapshot.data ?? [];
+                if (daftar.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'Belum ada riwayat rental.',
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: daftar.length,
+                  itemBuilder: (context, index) {
+                    return _RentalTransactionCard(transaksi: daftar[index]);
+                  },
+                );
+              },
             ),
           ),
         ],
@@ -123,24 +139,21 @@ class RiwayatRentalPage extends StatelessWidget {
 
 //Ini bagian Kartu Riwayat Rental
 class _RentalTransactionCard extends StatelessWidget {
-  final String image;
-  final String title;
-  final String author;
-  final String duration;
-  final String price;
-  final String date;
+  final Map<String, String> transaksi;
 
-  const _RentalTransactionCard({
-    required this.image,
-    required this.title,
-    required this.author,
-    required this.duration,
-    required this.price,
-    required this.date,
-  });
+  const _RentalTransactionCard({required this.transaksi});
 
   @override
   Widget build(BuildContext context) {
+    final String harga = transaksi['harga'] ?? '';
+    final String status = statusRental(transaksi, DateTime.now());
+    // Warna label: hijau = Aktif, oranye = Akan Dimulai, abu-abu = Selesai
+    final Color warnaStatus = status == 'Aktif'
+        ? Colors.green
+        : status == 'Akan Dimulai'
+            ? Colors.orange
+            : Colors.grey;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(10),
@@ -153,20 +166,7 @@ class _RentalTransactionCard extends StatelessWidget {
           //Ini bagian Gambar Buku
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
-            child: Image.asset(
-              image,
-              width: 72,
-              height: 105,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: 72,
-                  height: 105,
-                  color: Colors.grey.shade200,
-                  child: const Icon(Icons.book),
-                );
-              },
-            ),
+            child: coverBuku(transaksi['gambar'] ?? '', 72, 105),
           ),
 
           const SizedBox(width: 10),
@@ -185,14 +185,14 @@ class _RentalTransactionCard extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xffc8ffbf),
+                      color: warnaStatus.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(5),
                     ),
-                    child: const Text(
-                      'Berhasil',
+                    child: Text(
+                      status,
                       style: TextStyle(
                         fontSize: 9,
-                        color: Colors.green,
+                        color: warnaStatus,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -201,7 +201,9 @@ class _RentalTransactionCard extends StatelessWidget {
 
                 //Ini bagian Judul Buku
                 Text(
-                  title,
+                  transaksi['judul'] ?? '',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -210,7 +212,9 @@ class _RentalTransactionCard extends StatelessWidget {
 
                 //Ini bagian Nama Penulis
                 Text(
-                  author,
+                  transaksi['penulis'] ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 9,
                     color: Colors.grey,
@@ -232,7 +236,7 @@ class _RentalTransactionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        duration,
+                        'Rental • ${transaksi['durasi']} Hari',
                         style: const TextStyle(
                           fontSize: 9,
                           color: Colors.deepPurple,
@@ -243,7 +247,9 @@ class _RentalTransactionCard extends StatelessWidget {
                     const Spacer(),
 
                     Text(
-                      price,
+                      harga.isEmpty
+                          ? 'Harga tidak tercatat'
+                          : formatRupiah(int.parse(harga)),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -258,7 +264,8 @@ class _RentalTransactionCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      date,
+                      '${formatTanggal(transaksi['tanggalMulai'] ?? '')} - '
+                      '${formatTanggal(transaksi['tanggalBerakhir'] ?? '')}',
                       style: const TextStyle(
                         fontSize: 8,
                         color: Colors.grey,
@@ -273,13 +280,8 @@ class _RentalTransactionCard extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => InvoiceRentalPage(
-                              imagePath: image,
-                              title: title,
-                              author: author,
-                              category: 'Motivasi',
-                              price: price,
-                            ),
+                            builder: (context) =>
+                                InvoiceRentalPage(transaksi: transaksi),
                           ),
                         );
                       },
