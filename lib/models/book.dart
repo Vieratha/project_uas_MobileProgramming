@@ -1,5 +1,77 @@
 // Model data buku dari Open Library API.
 // Sumber pola: PPT Pertemuan 11 - Networking (slide 14, Model dan fromJson).
+
+// Daftar subject Open Library yang dianggap genre, beserta nama genre yang ditampilkan.
+// Subject lain (tokoh, tempat, topik umum seperti 'Restaurants') tidak dipakai sebagai genre.
+const Map<String, String> daftarGenre = {
+  'fiction': 'Fiksi',
+  'contemporary fiction': 'Fiksi',
+  'literary fiction': 'Fiksi Sastra',
+  'juvenile fiction': 'Fiksi Anak',
+  "children's fiction": 'Fiksi Anak',
+  'young adult fiction': 'Remaja',
+  'historical fiction': 'Fiksi Sejarah',
+  'science fiction': 'Fiksi Ilmiah',
+  'fantasy': 'Fantasi',
+  'fantasy fiction': 'Fantasi',
+  'romance': 'Romansa',
+  'romance fiction': 'Romansa',
+  'love stories': 'Romansa',
+  'mystery': 'Misteri',
+  'mystery fiction': 'Misteri',
+  'detective and mystery stories': 'Misteri',
+  'horror': 'Horor',
+  'horror fiction': 'Horor',
+  'horror tales': 'Horor',
+  'thriller': 'Thriller',
+  'thrillers': 'Thriller',
+  'suspense fiction': 'Thriller',
+  'adventure stories': 'Petualangan',
+  'adventure fiction': 'Petualangan',
+  'humor': 'Humor',
+  'humorous stories': 'Humor',
+  'poetry': 'Puisi',
+  'drama': 'Drama',
+  'comics': 'Komik',
+  'comic books': 'Komik',
+  'comic books, strips': 'Komik',
+  'graphic novels': 'Komik',
+  'manga': 'Komik',
+  'biography': 'Biografi',
+  'autobiography': 'Biografi',
+  'nonfiction': 'Nonfiksi',
+  'self-help': 'Pengembangan Diri',
+  'self-help techniques': 'Pengembangan Diri',
+  'business': 'Bisnis',
+  'personal finance': 'Keuangan',
+  'finance, personal': 'Keuangan',
+  'psychology': 'Psikologi',
+  'philosophy': 'Filsafat',
+  'spirituality': 'Spiritual',
+};
+
+// Memilih maksimal 3 genre dari daftar subject API (tanpa duplikat).
+// Mengembalikan '' jika tidak ada subject yang dikenali sebagai genre.
+String ambilGenre(List<dynamic> daftarSubjek) {
+  final List<String> hasil = [];
+  for (var subjek in daftarSubjek) {
+    // Contoh: 'Finance, Personal.' menjadi 'finance, personal'
+    String kunci = subjek.toString().trim().toLowerCase();
+    if (kunci.endsWith('.')) {
+      kunci = kunci.substring(0, kunci.length - 1);
+    }
+
+    final String? genre = daftarGenre[kunci];
+    if (genre != null && !hasil.contains(genre)) {
+      hasil.add(genre);
+    }
+    if (hasil.length == 3) {
+      break;
+    }
+  }
+  return hasil.join(', ');
+}
+
 class Book {
   final String id;
   final String judul;
@@ -42,12 +114,8 @@ class Book {
           : 'https://covers.openlibrary.org/b/id/$idCover-M.jpg',
       tahun: json['first_publish_year']?.toString() ?? '',
       halaman: json['number_of_pages_median']?.toString() ?? '',
-      // Subject berisi tag seperti 'nyt:...', jadi yang memakai ':' dilewati
-      subjek: daftarSubjek
-          .map((s) => s.toString())
-          .where((s) => !s.contains(':'))
-          .take(3)
-          .join(', '),
+      // Hanya subject yang termasuk genre yang disimpan
+      subjek: ambilGenre(daftarSubjek),
     );
   }
 

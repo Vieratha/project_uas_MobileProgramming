@@ -15,7 +15,7 @@ void main() {
     expect(sisaHariRental(tanggal, mulai.add(const Duration(days: 7))), 0);
   });
 
-  test('Book.fromJson membaca detail dan melewati subject berbentuk tag', () {
+  test('Book.fromJson membaca detail dan memilih genre dari subject', () {
     final Book buku = Book.fromJson({
       'key': '/works/OL1W',
       'title': 'Contoh',
@@ -27,8 +27,18 @@ void main() {
 
     expect(buku.tahun, '2015');
     expect(buku.halaman, '320');
-    expect(buku.subjek, 'Fiction, Romance');
+    expect(buku.subjek, 'Fiksi, Romansa');
     expect(buku.gambar, '');
+  });
+
+  test('Subject yang bukan genre tidak ditampilkan sebagai genre', () {
+    // Contoh subject asli dari Open Library: tempat, tokoh, dan topik umum
+    expect(ambilGenre(['Restaurants', 'Kidnapping', 'New York Times bestseller']), '');
+    expect(ambilGenre(['Batman (Fictitious character)', 'Fiction']), 'Fiksi');
+    // Ejaan berbeda tetap dikenali, dan genre yang sama tidak diulang
+    expect(ambilGenre(['Finance, Personal.', 'Personal Finance']), 'Keuangan');
+    // Maksimal 3 genre
+    expect(ambilGenre(['Fiction', 'Fantasy', 'Romance', 'Horror']), 'Fiksi, Fantasi, Romansa');
   });
 
   test('Data yang tidak ada di API dibiarkan kosong, bukan dikarang', () {

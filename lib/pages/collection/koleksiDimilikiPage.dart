@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../services/transaksi_service.dart';
 import 'daftar_buku_transaksi.dart';
+import 'collectionPage.dart';
+import '../home/homePage.dart';
+import '../exploration/explorationPage.dart';
+import '../profile/profilePage.dart';
 
 class KoleksiDimilikiPage extends StatelessWidget {
   const KoleksiDimilikiPage({super.key});
@@ -119,6 +123,7 @@ class KoleksiDimilikiPage extends StatelessWidget {
             _BottomMenu(
               icon: 'images/assets/home_btn.png',
               label: 'Beranda',
+              halaman: const HomePage(),
               selected: false,
             ),
 
@@ -126,6 +131,7 @@ class KoleksiDimilikiPage extends StatelessWidget {
             _BottomMenu(
               icon: 'images/assets/search_btn.png',
               label: 'Eksplorasi',
+              halaman: const ExplorationPage(),
               selected: false,
             ),
 
@@ -133,6 +139,7 @@ class KoleksiDimilikiPage extends StatelessWidget {
             _BottomMenu(
               icon: 'images/assets/book_btn_blue.png',
               label: 'Koleksi',
+              halaman: const KoleksiPage(),
               selected: true,
             ),
 
@@ -140,6 +147,7 @@ class KoleksiDimilikiPage extends StatelessWidget {
             _BottomMenu(
               icon: 'images/assets/profile_btn.png',
               label: 'Profil',
+              halaman: const ProfilePage(),
               selected: false,
             ),
           ],
@@ -155,17 +163,27 @@ class _BottomMenu extends StatelessWidget {
   final String icon;
   final String label;
   final bool selected;
+  // Halaman utama yang dibuka saat menu ditekan
+  final Widget halaman;
 
   const _BottomMenu({
     required this.icon,
     required this.label,
     required this.selected,
+    required this.halaman,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {},
+      // Riwayat halaman dihapus agar tombol Back tidak kembali ke halaman lama
+      onTap: () {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => halaman),
+          (route) => false,
+        );
+      },
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,

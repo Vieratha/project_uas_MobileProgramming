@@ -64,15 +64,19 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> gantiFoto() async {
     XFile? foto;
     try {
-      // Gambar diperkecil agar teks base64 tidak terlalu besar untuk SharedPreferences
+      // Gambar diperkecil (maks 200px) agar teks base64 tidak terlalu besar untuk SharedPreferences.
+      // Avatar hanya tampil maks 64px, jadi 200px sudah cukup tajam.
+      // imageQuality hanya berpengaruh pada JPG; PNG tetap lossless sehingga ukurannya dibatasi lewat dimensi.
       foto = await ImagePicker().pickImage(
         source: ImageSource.gallery,
-        maxWidth: 400,
-        maxHeight: 400,
+        maxWidth: 200,
+        maxHeight: 200,
         imageQuality: 70,
       );
     } catch (e) {
-      // Contoh: plugin belum terdaftar karena aplikasi belum dijalankan ulang
+      // Penyebab asli dicetak ke console agar mudah dicari, contoh: MissingPluginException
+      // muncul jika aplikasi hanya di-hot reload/restart setelah package image_picker ditambahkan
+      debugPrint('Gagal membuka pemilih foto: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Gagal membuka pemilih foto')),

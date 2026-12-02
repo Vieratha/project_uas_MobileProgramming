@@ -169,7 +169,14 @@ class _ExplorationPageState extends State<ExplorationPage> {
                       if (searchAktif) {
                         tutupSearch();
                       } else {
-                        Navigator.pop(context);
+                        //Eksplorasi adalah halaman utama (dibuka dari navbar),
+                        //jadi tombol Back kembali ke Beranda, bukan pop ke halaman sebelum login
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const HomePage(),
+                          ),
+                        );
                       }
                     },
                     splashColor: Colors.transparent,
