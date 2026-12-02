@@ -28,7 +28,6 @@ class _ProfilePageState extends State<ProfilePage> {
   String email = '';
   String nomorHandphone = '';
   String fotoProfil = '';
-  //Jumlah buku dimiliki dan rental aktif (sama dengan halaman Koleksi)
   int jumlahDimiliki = 0;
   int jumlahRental = 0;
 
@@ -59,13 +58,10 @@ class _ProfilePageState extends State<ProfilePage> {
     });
   }
 
-  // Memilih foto dari galeri/file lalu menyimpannya di perangkat (tidak diupload ke server)
-  // Package image_picker dipakai karena Flutter tidak punya pemilih gambar bawaan
+  // Memilih foto dari galeri lalu menyimpannya di perangkat
   Future<void> gantiFoto() async {
     XFile? foto;
     try {
-      // Gambar diperkecil (maks 200px) agar data foto tidak terlalu besar saat disimpan.
-      // Foto profil hanya tampil kecil, jadi ukuran ini sudah cukup jelas.
       foto = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         maxWidth: 200,
@@ -73,7 +69,6 @@ class _ProfilePageState extends State<ProfilePage> {
         imageQuality: 70,
       );
     } catch (e) {
-      // Pesan error asli ditampilkan di console agar penyebabnya mudah dicari
       debugPrint('Gagal membuka pemilih foto: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,7 +76,6 @@ class _ProfilePageState extends State<ProfilePage> {
       );
       return;
     }
-    // Pengguna menutup pemilih foto tanpa memilih gambar
     if (foto == null) return;
 
     final String data = base64Encode(await foto.readAsBytes());
@@ -113,13 +107,11 @@ class _ProfilePageState extends State<ProfilePage> {
           nomorHandphone = hasil['nomorHandphone'];
         });
 
-        // Simpan perubahan agar tidak hilang saat pindah halaman
         await akunService.simpanProfil(nama, email, nomorHandphone);
       }
     });
   }
 
-  //Ini bagian Navbar bawah
   Widget _buildBottomNavigation() {
     final screenWidth = MediaQuery.of(context).size.width;
     final bool isMobile = screenWidth < 600;
@@ -213,7 +205,6 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       backgroundColor: Colors.white,
 
-      //Ini bagian Isi Halaman
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 100),
@@ -224,7 +215,6 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 const SizedBox(height: 25),
 
-                //Ini bagian Judul Profil
                 const Text(
                   'Profil Saya',
                   style: TextStyle(
@@ -236,7 +226,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
                 const SizedBox(height: 18),
 
-                //Ini bagian Profile Card
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -257,7 +246,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     children: [
                       Row(
                         children: [
-                          //Ini bagian Foto Profil, ditekan untuk mengganti foto
                           GestureDetector(
                             onTap: gantiFoto,
                             child: Stack(
@@ -265,7 +253,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             children: [
                               fotoProfilBulat(fotoProfil, 55),
 
-                              //Ini bagian Tombol Kamera
                               Positioned(
                                 right: -3,
                                 bottom: -3,
@@ -289,7 +276,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
                           const SizedBox(width: 12),
 
-                          //Ini bagian Informasi Profil
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -308,7 +294,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              //Tombol teks agar pengguna tahu foto profil bisa diganti
                               InkWell(
                                 onTap: gantiFoto,
                                 child: const Text(
@@ -618,8 +603,6 @@ class _ProfileMenu extends StatelessWidget {
   }
 }
 
-
-//Ini bagian Item Navbar
 class _BottomMenu extends StatelessWidget {
   final String icon;
   final String label;

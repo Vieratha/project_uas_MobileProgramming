@@ -5,8 +5,6 @@ import '../../services/transaksi_service.dart';
 import '../exploration/cari_buku_online_page.dart';
 import '../profile/invoicePembelianPage.dart';
 
-// Halaman pembayaran dari UTS, sekarang dipakai untuk semua buku.
-// Data buku dan harga diambil dari buku yang dipilih di Detail Buku.
 class PembayaranPembelianPage extends StatefulWidget {
   final Book buku;
 
@@ -24,18 +22,13 @@ class _PembayaranPembelianPageState
 
   String? metodePembayaran;
 
-  // Controller agar isi form bisa dibaca saat pembayaran
+  // Untuk membaca isi form saat pembayaran
   final TextEditingController namaController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController teleponController = TextEditingController();
   final TextEditingController alamatController = TextEditingController();
-
   bool sedangMenyimpan = false;
-
-  // 'online' = E-Book, 'offline' = Buku Fisik (nilai radio dari UTS)
   String get namaAkses => aksesBuku == 'online' ? 'E-Book' : 'Buku Fisik';
-
-  // Harga berubah sesuai akses yang dipilih, lalu disimpan apa adanya di transaksi
   int get harga => hargaBeli(widget.buku.subjek, namaAkses);
 
   @override
@@ -44,7 +37,6 @@ class _PembayaranPembelianPageState
     isiDataAkun();
   }
 
-  // Form diisi otomatis dari data akun, pengguna tetap bisa mengubahnya
   Future<void> isiDataAkun() async {
     final AkunService akun = AkunService();
     final String nama = await akun.getNama();
@@ -84,7 +76,6 @@ class _PembayaranPembelianPageState
     return Scaffold(
       backgroundColor: Colors.white,
 
-      //Ini bagian AppBar
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -224,7 +215,6 @@ class _PembayaranPembelianPageState
 
                   const Divider(),
 
-                  //Ini bagian Informasi Anda
                   const Text(
                     'Informasi Anda',
                     style: TextStyle(
@@ -310,7 +300,6 @@ class _PembayaranPembelianPageState
 
                   const Divider(),
 
-                  //Ini bagian Informasi Buku
                   const Text(
                     'Informasi Buku',
                     style: TextStyle(
@@ -347,7 +336,6 @@ class _PembayaranPembelianPageState
 
                   const Divider(),
 
-                  //Ini bagian Akses Buku
                   const Text(
                     'Akses Buku',
                     style: TextStyle(
@@ -358,7 +346,6 @@ class _PembayaranPembelianPageState
 
                   const SizedBox(height: 5),
 
-                  //Ini bagian Pilihan Akses Buku
                   Row(
                     children: [
 
@@ -391,7 +378,6 @@ class _PembayaranPembelianPageState
                         },
                       ),
 
-                      // Flexible agar teks tidak overflow di layar kecil
                       Flexible(
                         child: Text(
                           'Buku Fisik (${formatRupiah(hargaBeli(widget.buku.subjek, 'Buku Fisik'))})',
@@ -407,7 +393,6 @@ class _PembayaranPembelianPageState
 
                   const Divider(),
 
-                  //Ini bagian Metode Pembayaran
                   const Text(
                     'Metode Pembayaran',
                     style: TextStyle(
@@ -448,7 +433,6 @@ class _PembayaranPembelianPageState
 
                   const Divider(),
 
-                  //Ini bagian Ringkasan Pembayaran
                   Container(
                     padding:
                     const EdgeInsets.all(14),
@@ -506,7 +490,6 @@ class _PembayaranPembelianPageState
 
                         const SizedBox(height: 4),
 
-                        //Ini bagian Total Pembayaran
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment
@@ -535,12 +518,10 @@ class _PembayaranPembelianPageState
 
                         const SizedBox(height: 14),
 
-                        //Ini bagian Tombol Lanjut
                         SizedBox(
                           width: double.infinity,
                           height: 42,
                           child: InkWell(
-                            // Dinonaktifkan selama menyimpan agar transaksi tidak tersimpan dua kali
                             onTap: sedangMenyimpan
                                 ? null
                                 : prosesPembayaran,
@@ -584,7 +565,7 @@ class _PembayaranPembelianPageState
     );
   }
 
-  // Mengecek isi form, mengembalikan pesan kesalahan atau null jika sudah benar
+  // Ini akan mengecek isi form, dan akan mengembalikan pesan error jika ada yang belum benar
   String? cekForm() {
     if (namaController.text.trim().isEmpty) {
       return 'Nama lengkap wajib diisi.';
@@ -606,7 +587,6 @@ class _PembayaranPembelianPageState
     return null;
   }
 
-  // Dialog konfirmasi sebelum transaksi disimpan, true jika pengguna menekan Bayar
   Future<bool> konfirmasiPembayaran() async {
     final bool? setuju = await showDialog<bool>(
       context: context,
@@ -633,9 +613,7 @@ class _PembayaranPembelianPageState
     return setuju == true;
   }
 
-  //Ini bagian Proses Pembayaran
   Future<void> prosesPembayaran() async {
-    // Mencegah proses berjalan dua kali jika tombol ditekan berulang
     if (sedangMenyimpan) return;
 
     //Ini bagian Mengecek Form dan Metode Pembayaran
@@ -668,7 +646,6 @@ class _PembayaranPembelianPageState
       return;
     }
 
-    // Tombol Lanjut dikunci selama dialog terbuka, dibuka lagi jika Batal
     setState(() {
       sedangMenyimpan = true;
     });
@@ -679,7 +656,7 @@ class _PembayaranPembelianPageState
       return;
     }
 
-    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
+    //Ini bagian Menyimpan Transaksi
     final Map<String, String> transaksi = await TransaksiService().beli(
       buku: widget.buku,
       metode: metodePembayaran!,
@@ -691,7 +668,6 @@ class _PembayaranPembelianPageState
     );
     if (!mounted) return;
 
-    //Ini bagian Pop Up Pembayaran Berhasil
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -768,7 +744,6 @@ class _PembayaranPembelianPageState
     );
   }
 
-  //Ini bagian Pilihan Informasi Buku
   Widget pilihanBuku(
       String label,
       String isi,
@@ -827,7 +802,6 @@ class _PembayaranPembelianPageState
     );
   }
 
-  //Ini bagian Item Metode Pembayaran
   Widget metodePembayaranItem(
       String nama,
       String keterangan,

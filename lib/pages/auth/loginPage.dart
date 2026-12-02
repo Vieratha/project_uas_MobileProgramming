@@ -16,7 +16,7 @@ class _LoginPageState extends State<LoginPage> {
   bool passwordVisible = false;
 
   Future<void> login() async {
-    // Validasi: email dan password wajib diisi
+    // Ini untuk validasi di mana email dan password wajib diisi
     if (emailController.text.isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -27,7 +27,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    // Ambil akun yang tersimpan di perangkat saat signup
+    // Ini akan mengmbil akun yang tersimpan di perangkat saat signup
     final AkunService akunService = AkunService();
     final String emailTersimpan = await akunService.getEmail();
     final String passwordTersimpan = await akunService.getPassword();
@@ -80,12 +80,11 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               children: [
                 const SizedBox(height: 15),
-                // Tombol Back
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
                     onPressed: () {
-                      // maybePop agar tidak layar hitam saat login dibuka setelah logout
+                      // Agar tidak muncul layar hitam jika halaman ini dibuka setelah logout
                       Navigator.maybePop(context);
                     },
                     icon: const Icon(

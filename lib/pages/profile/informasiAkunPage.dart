@@ -5,7 +5,6 @@ class InformasiAkunPage extends StatefulWidget {
   final String namaAwal;
   final String emailAwal;
   final String nomorHandphoneAwal;
-  // Foto profil (base64) dikirim dari halaman Profil
   final String fotoProfil;
 
   const InformasiAkunPage({
@@ -195,11 +194,9 @@ class _InformasiAkunPageState extends State<InformasiAkunPage> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-            //Ini bagian Foto Profil
             fotoProfilBulat(widget.fotoProfil, 64),
 
             const SizedBox(height: 8),
-            //Ini bagian Nama Profil
             Text(
               nama,
               style: const TextStyle(
@@ -209,7 +206,6 @@ class _InformasiAkunPageState extends State<InformasiAkunPage> {
             ),
 
             const SizedBox(height: 25),
-            //Ini bagian Judul Edit Profil
             const Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -222,21 +218,18 @@ class _InformasiAkunPageState extends State<InformasiAkunPage> {
             ),
 
             const SizedBox(height: 12),
-            //Ini bagian Email
             _AccountItem(
               title: 'Email',
               value: email,
               onTap: editEmail,
             ),
 
-            //Ini bagian Nama Lengkap
             _AccountItem(
               title: 'Nama Lengkap',
               value: nama,
               onTap: editNama,
             ),
 
-            //Ini bagian Nomor Handphone
             _AccountItem(
               title: 'Tambahkan Nomor Handphone',
               value: nomorHandphone,
@@ -250,7 +243,6 @@ class _InformasiAkunPageState extends State<InformasiAkunPage> {
   }
 }
 
-//Ini bagian Item Informasi Akun
 class _AccountItem extends StatelessWidget {
   final String title;
   final String value;

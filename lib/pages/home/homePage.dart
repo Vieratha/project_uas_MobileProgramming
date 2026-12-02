@@ -52,7 +52,7 @@ class _HomePageState extends State<HomePage> {
     },
   ];
 
-  //Data buku diambil dari sumber data lokal terpusat (lib/data/buku_lokal.dart)
+  //Data buku diambil dari data lokal
   final List<Map<String, String>> bukuPopuler = ambilBuku([
     'rumah-lebah',
     'atomic-habits',
@@ -88,8 +88,6 @@ class _HomePageState extends State<HomePage> {
     'guardians',
   ]);
 
-  // Subject Open Library untuk setiap kategori Home.
-  // Teknologi memakai 'computers' karena 'technology' banyak berisi novel.
   final Map<String, String> subjectKategori = {
     'Fiksi': 'subject:fiction',
     'Non-Fiksi': 'subject:nonfiction',
@@ -98,14 +96,12 @@ class _HomePageState extends State<HomePage> {
     'Pendidikan': 'subject:education',
   };
 
-  // Request kategori disimpan agar tidak memanggil API lagi saat kategori dipilih ulang
   final Map<String, Future<List<Book>>> bukuKategori = {};
 
   Future<List<Book>> ambilBukuKategori(String nama) {
     return bukuKategori.putIfAbsent(nama, () {
       final Future<List<Book>> permintaan =
           bookService.cariBuku(subjectKategori[nama]!);
-      // Jika gagal, hapus dari simpanan agar dicoba lagi saat kategori dipilih ulang
       permintaan.catchError((e) {
         bukuKategori.remove(nama);
         return <Book>[];
@@ -114,8 +110,6 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  // Cadangan jika API gagal: buku lokal yang genrenya cocok dengan kategori.
-  // Teknologi dan Pendidikan tidak punya buku lokal, jadi hasilnya kosong (tidak dikarang).
   List<Map<String, String>> bukuLokalKategori(String nama) {
     return semuaBukuLokal.where((buku) {
       final String genre = buku['kategori'] ?? '';
@@ -132,7 +126,6 @@ class _HomePageState extends State<HomePage> {
 
   String namaUser = '';
 
-  // Buku terakhir yang dibaca (null jika belum pernah membaca)
   Map<String, String>? bukuTerakhir;
 
   @override
@@ -141,7 +134,6 @@ class _HomePageState extends State<HomePage> {
     muatNama();
     muatBukuApi();
     muatProgres();
-    // Kartu Lanjutkan Membaca dimuat ulang setiap ada progres baru yang disimpan
     progresBerubah.addListener(muatProgres);
   }
 
@@ -160,7 +152,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   void bukaBacaan(Map<String, String> data) {
-    // Halaman baca sendiri yang membuka bab terakhir dari progres yang tersimpan
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -218,8 +209,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  //Buku Populer memakai data lokal, section lain mengambil data dari Open Library.
-  //Jika API gagal, data lokal di atas dipakai sebagai cadangan
   final BookService bookService = BookService();
   late Future<List<Book>> rekomendasiApi;
   late Future<List<Book>> bisnisApi;
@@ -299,7 +288,6 @@ class _HomePageState extends State<HomePage> {
                           if (selectedCategory != null) ...[
                             const SizedBox(height: 25),
                             _BookSection(
-                              // Key dibedakan per kategori agar buku kategori yang baru langsung dimuat
                               key: ValueKey(selectedCategory),
                               title: 'Kategori $selectedCategory',
                               books: bukuLokalKategori(selectedCategory!),
@@ -379,7 +367,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
- //Ini bagian Header dari Libra Mobile
   Widget _buildHeader(bool isMobile) {
     return Row(
       children: [
@@ -456,7 +443,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  //Ini bagian Greetings untuk user
   Widget _buildGreeting() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,8 +473,14 @@ class _HomePageState extends State<HomePage> {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        // Warna biru muda polos (tanpa gradient) agar teks biru tetap jelas
-        color: const Color(0xffdfe9ff),
+        gradient: const LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: [
+            Color(0xfff3f3f3),
+            Color(0xff5191ff),
+          ],
+        ),
         boxShadow: const [
           BoxShadow(
             color: Colors.black12,
@@ -503,8 +495,6 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment:
         CrossAxisAlignment.start,
         children: [
-
-          //Ini bagian Judul Lanjutkan Membaca
           Row(
             children: [
               const Icon(
@@ -526,7 +516,6 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
 
-              //Ini bagian Tombol Lihat Semua
               InkWell(
                 onTap: lihatSemuaBacaan,
                 borderRadius:
@@ -548,7 +537,6 @@ class _HomePageState extends State<HomePage> {
 
           const SizedBox(height: 9),
 
-          //Ini bagian Buku yang Sedang Dibaca (dari progres yang tersimpan)
           if (bukuTerakhir == null)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
@@ -576,10 +564,8 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Isi kartu Lanjutkan Membaca: cover, judul, penulis, bab terakhir, dan tombol Lanjutkan
   Widget isiKartuBaca(Map<String, String> data, bool isMobile) {
     final int bab = int.parse(data['bab']!);
-    // Progres sederhana: bab terakhir yang dibuka dibanding jumlah bab
     final int jumlahBagian = ambilIsiBacaan(data['id']!).length;
     final double progres = (bab + 1) / jumlahBagian;
 
@@ -790,7 +776,6 @@ class _HomePageState extends State<HomePage> {
                     selected:
                     selectedCategory ==
                         kategori[i]['nama'],
-                    // Ketuk kategori aktif sekali lagi untuk kembali ke semua buku
                     onTap: () {
                       setState(() {
                         selectedCategory =
@@ -944,7 +929,6 @@ class _CategoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      //Ini bagian agar cursor berubah menjadi cursor klik
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           onTap: onTap,
@@ -994,7 +978,7 @@ class _CategoryItem extends StatelessWidget {
   }
 }
 
-//Ini bagian dari Rental Aktif, berisi rental yang sedang berjalan dari riwayat_transaksi
+//Ini bagian Rental Aktif, berisi rental yang sedang berjalan
 class _RentalCard extends StatefulWidget {
   const _RentalCard();
 
@@ -1003,7 +987,6 @@ class _RentalCard extends StatefulWidget {
 }
 
 class _RentalCardState extends State<_RentalCard> {
-  // Dibaca sekali saat Home dibuka, agar tidak memuat ulang setiap kategori diganti
   final Future<List<Map<String, String>>> rentalAktif =
       TransaksiService().getRentalAktif();
 
@@ -1045,7 +1028,6 @@ class _RentalCardState extends State<_RentalCard> {
                 ),
               ),
               TextButton(
-                //Membuka halaman daftar semua buku rental
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -1086,7 +1068,6 @@ class _RentalCardState extends State<_RentalCard> {
                   );
                 }
 
-                // Rental terbaru ditampilkan di kartu ini
                 final Map<String, String> buku = daftar.first;
                 return Row(
                   children: [
@@ -1198,7 +1179,7 @@ class _RentalCardState extends State<_RentalCard> {
   }
 }
 
-//Ini bagian "Koleksi Saya" yang berisi bagian "Buku Dimiliki" dan "Rental Aktif"
+//Ini bagian Koleksi Saya (Buku Dimiliki dan Rental Aktif)
 class _CollectionCard
     extends StatelessWidget {
   const _CollectionCard();
@@ -1262,7 +1243,7 @@ class _CollectionCard
   }
 }
 
-//Ini bagian button untuk koleksi ketika diinteraksi
+//Ini bagian tombol menu Koleksi
 class _CollectionButton extends StatelessWidget {
   final String icon;
   final String label;
@@ -1344,12 +1325,11 @@ class _CollectionButton extends StatelessWidget {
   }
 }
 
-//Ini bagian dari section-section buku
+//Ini bagian section buku
 class _BookSection extends StatelessWidget {
   final String title;
-  //books berisi buku lokal, dipakai langsung atau sebagai cadangan jika API gagal
+  //Buku lokal, dipakai langsung atau sebagai cadangan saat API gagal
   final List<Map<String, String>> books;
-  //bukuApi berisi data dari Open Library (null jika section hanya memakai buku lokal)
   final Future<List<Book>>? bukuApi;
   final bool showSeeAll;
   final bool isMobile;
@@ -1394,7 +1374,6 @@ class _BookSection extends StatelessWidget {
       return isiSection(context, books, cardWidth, gap);
     }
 
-    //Sumber pola: PPT Pertemuan 11 (slide 17-19, FutureBuilder: loading, error, data)
     return FutureBuilder<List<Book>>(
       future: bukuApi,
       builder: (context, snapshot) {
@@ -1402,7 +1381,6 @@ class _BookSection extends StatelessWidget {
           return isiSection(context, [], cardWidth, gap, memuat: true);
         }
 
-        //API gagal atau kosong: pakai data lokal dan beri keterangan di judul
         final List<Book> hasil = snapshot.data ?? [];
         if (snapshot.hasError || hasil.isEmpty) {
           return isiSection(context, books, cardWidth, gap, lokal: true);
@@ -1478,7 +1456,6 @@ class _BookSection extends StatelessWidget {
           ],
         ),
 
-        //Keterangan agar pengguna tahu buku yang tampil bukan hasil API
         if (lokal)
           const Text(
             'Koneksi bermasalah. Menampilkan koleksi bawaan Libra.',
@@ -1492,7 +1469,6 @@ class _BookSection extends StatelessWidget {
             child: const Center(child: CircularProgressIndicator()),
           )
         else if (daftarBuku.isEmpty)
-          // Contoh: kategori Teknologi saat API gagal, tidak ada buku lokal yang cocok
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Center(
@@ -1510,7 +1486,6 @@ class _BookSection extends StatelessWidget {
             for (int i = 0;
             i < daftarBuku.length;
             i++)
-              //Flexible agar lebar buku mengikuti cardWidth, tidak dipaksa memenuhi layar
               Flexible(
                 child: Padding(
                   padding: EdgeInsets.only(
@@ -1558,11 +1533,9 @@ class _BookCard
         width / rasioCover;
 
     return MouseRegion(
-      //Kursor berubah menjadi tanda klik saat diarahkan ke buku
       cursor: SystemMouseCursors.click,
 
       child: GestureDetector(
-        //Semua buku membuka halaman Detail Buku
         onTap: () => bukaDetailBuku(context, buku),
 
         child: SizedBox(
@@ -1588,7 +1561,6 @@ class _BookCard
                 child: ClipRRect(
                   borderRadius:
                   BorderRadius.circular(7),
-                  //coverBuku menangani cover assets dan cover dari internet
                   child: coverBuku(gambar, width, imageHeight),
                 ),
               ),

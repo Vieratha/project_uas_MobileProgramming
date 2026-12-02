@@ -3,10 +3,8 @@ import '../../services/transaksi_service.dart';
 import 'invoice_tampilan.dart';
 import 'riwayatPembelianPage.dart';
 
-// Invoice dibuat dari satu data transaksi di riwayat_transaksi (data yang sama dengan Riwayat)
 class InvoicePembelianPage extends StatelessWidget {
   final Map<String, String> transaksi;
-  // true jika invoice dibuka langsung setelah pembayaran (bukan dari Riwayat)
   final bool dariPembayaran;
 
   const InvoicePembelianPage({
@@ -17,7 +15,6 @@ class InvoicePembelianPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Transaksi lama (dari versi aplikasi sebelumnya) tidak punya nomor, tanggal, harga, dan metode
     final bool tanpaNomor = transaksi['sumber'] == 'impor';
     final String harga = transaksi['harga'] ?? '';
     final String tanggal = formatTanggal(transaksi['tanggal'] ?? '');
@@ -44,7 +41,6 @@ class InvoicePembelianPage extends StatelessWidget {
             barisInvoice('Nama', nilaiAtauTidakTercatat(transaksi['nama'])),
             barisInvoice('Email', nilaiAtauTidakTercatat(transaksi['email'])),
             barisInvoice('Nomor Telepon', nilaiAtauTidakTercatat(transaksi['telepon'])),
-            // Alamat hanya ada untuk pembelian Buku Fisik
             if (alamat.isNotEmpty) barisInvoice('Alamat Pengiriman', alamat),
           ],
         ),
@@ -70,7 +66,6 @@ class InvoicePembelianPage extends StatelessWidget {
           ],
         ),
 
-        // Harga transaksi lama tidak diketahui, jadi tidak dikarang
         kotakTotal(
           harga.isEmpty ? 'Tidak tercatat' : formatRupiah(int.parse(harga)),
         ),

@@ -7,14 +7,11 @@ import '../../services/transaksi_service.dart';
 import '../exploration/cari_buku_online_page.dart';
 import 'detail_buku_page.dart';
 
-// ID khusus untuk progres baca. Buku Open Library diberi awalan 'api:' dan buku lokal 'local:'
-// agar tidak tertukar walaupun judulnya sama. Contoh: 'api:/works/OL1W', 'local:rumah-lebah'
 String idBaca(String idBuku) {
   return idBuku.startsWith('/works/') ? 'api:$idBuku' : 'local:$idBuku';
 }
 
-// Akses penuh jika buku sudah dibeli atau rental-nya sedang Aktif.
-// Rental yang belum dimulai atau sudah selesai tidak termasuk (memakai fungsi transaksi yang sudah ada).
+// Ini akan kasih akses baca jika buku sudah dibeli atau sedang dirental (rental yang belum mulai/selesai tidak dihitung)
 Future<bool> cekAksesPenuh(String idBuku) async {
   final TransaksiService transaksiService = TransaksiService();
   if (await transaksiService.sudahDimiliki(idBuku)) {
@@ -25,9 +22,7 @@ Future<bool> cekAksesPenuh(String idBuku) async {
   return rentalAktif.any((rental) => rental['id'] == idBuku);
 }
 
-// Progres baca disimpan di key 'progres_baca' berupa List<String> JSON, satu data per buku.
-// Data terbaru selalu di urutan pertama, jadi buku terakhir dibaca = data pertama.
-// Sumber pola: PPT Pertemuan 10 - Data Persistence (SharedPreferencesAsync, List<String>).
+// Progres baca disimpan per buku dan buku terakhir yg dibaca ada di urutan pertama
 Future<List<Map<String, String>>> ambilSemuaProgres() async {
   final List<String> daftar =
       await SharedPreferencesAsync().getStringList('progres_baca') ?? [];
@@ -39,8 +34,6 @@ Future<Map<String, String>?> ambilProgresTerakhir() async {
   return semua.isEmpty ? null : semua.first;
 }
 
-// Nilainya bertambah setiap progres disimpan, agar kartu Lanjutkan Membaca di Beranda
-// tahu bahwa datanya perlu dimuat ulang (dari halaman mana pun buku dibaca)
 final ValueNotifier<int> progresBerubah = ValueNotifier(0);
 
 // Menyimpan bab terakhir yang dibuka. Data buku lain tidak ikut berubah.
@@ -49,7 +42,6 @@ Future<void> simpanProgres(Book buku, int bab) async {
   semua.removeWhere((data) => data['idBaca'] == idBaca(buku.id));
   semua.insert(0, {
     'idBaca': idBaca(buku.id),
-    // Data buku secukupnya agar bisa dibuka lagi dari Beranda
     'id': buku.id,
     'judul': buku.judul,
     'penulis': buku.penulis,
@@ -65,10 +57,8 @@ Future<void> simpanProgres(Book buku, int bab) async {
   progresBerubah.value++;
 }
 
-// Halaman Baca Buku (mockup pembaca): navigasi bab, ukuran huruf, mode gelap, dan progres bab.
 class BacaNovelPage extends StatefulWidget {
   final Book buku;
-  // true jika dibuka dari Detail Buku, dipakai tombol pada bab yang terkunci
   final bool dariDetail;
 
   const BacaNovelPage({super.key, required this.buku, this.dariDetail = false});
@@ -86,7 +76,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
   int bab = 0;
   double ukuranFont = 17;
   bool modeGelap = false;
-  // Isi bacaan buku ini (buku tertentu punya isi sendiri)
   late final List<Map<String, dynamic>> isiBuku = ambilIsiBacaan(widget.buku.id);
 
   @override
@@ -101,7 +90,7 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
     super.dispose();
   }
 
-  // Mengambil hak akses, pengaturan baca, dan bab terakhir buku ini
+  // Mengambil akses, pengaturan baca, dan bab terakhir buku ini
   Future<void> muatData() async {
     final bool akses = await cekAksesPenuh(widget.buku.id);
     final double font = await prefs.getDouble('ukuran_font_baca') ?? 17;
@@ -119,7 +108,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
       aksesPenuh = akses;
       ukuranFont = font;
       modeGelap = gelap;
-      // Tanpa akses penuh, pembaca selalu mulai dari bab 1 (cuplikan)
       bab = akses ? babTerakhir : 0;
       memuat = false;
     });
@@ -133,13 +121,12 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
       bab = babBaru;
     });
     scrollController.jumpTo(0);
-    // Hanya bab yang benar-benar bisa dibaca yang dicatat sebagai progres
     if (!babTerkunci(babBaru)) {
       simpanProgres(widget.buku, babBaru);
     }
   }
 
-  // Panel pengaturan: Slider ukuran huruf dan Switch mode gelap, langsung berlaku di halaman
+  // Ini bagian pengaturan ukuran huruf dan mode gelap
   void bukaPengaturan() {
     showModalBottomSheet(
       context: context,
@@ -170,7 +157,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
                         ukuranFont = nilai;
                       });
                     },
-                    // Disimpan saat slider dilepas, agar tidak menyimpan terus saat digeser
                     onChangeEnd: (nilai) => prefs.setDouble('ukuran_font_baca', nilai),
                   ),
                   SwitchListTile(
@@ -194,7 +180,7 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
     );
   }
 
-  // Ditampilkan sebagai pengganti isi bab jika pengguna belum punya akses penuh
+  // Pengganti isi bab jika pengguna belum punya aksesbaca
   Widget panelTerkunci(Color warnaTeks) {
     return Container(
       width: double.infinity,
@@ -255,7 +241,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
     return Scaffold(
       backgroundColor: latar,
 
-      //Ini bagian AppBar: judul buku dan posisi bab
       appBar: AppBar(
         backgroundColor: latar,
         foregroundColor: modeGelap ? Colors.white : Colors.black,
@@ -291,12 +276,10 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
               child: Center(
                 child: ConstrainedBox(
-                  // Lebar teks dibatasi agar tetap nyaman dibaca di layar lebar
                   constraints: const BoxConstraints(maxWidth: 700),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      //Ini bagian Informasi Buku
                       Row(
                         children: [
                           ClipRRect(
@@ -341,7 +324,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
 
                       const SizedBox(height: 14),
 
-                      //Ini bagian Pilihan Bab (Dropdown)
                       DropdownButton<int>(
                         value: bab,
                         isExpanded: true,
@@ -365,7 +347,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
 
                       const SizedBox(height: 18),
 
-                      //Ini bagian Judul Bab
                       Text(
                         isiBab['judul'],
                         style: TextStyle(
@@ -377,7 +358,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
 
                       const SizedBox(height: 16),
 
-                      //Ini bagian Isi Bab (diganti panel terkunci jika belum punya akses)
                       if (babTerkunci(bab))
                         panelTerkunci(warnaTeks)
                       else
@@ -396,7 +376,6 @@ class _BacaNovelPageState extends State<BacaNovelPage> {
 
                       const SizedBox(height: 20),
 
-                      //Ini bagian Tombol Bab Sebelumnya dan Berikutnya
                       Row(
                         children: [
                           Expanded(

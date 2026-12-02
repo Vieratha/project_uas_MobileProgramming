@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 // Perbandingan lebar dibanding tinggi cover buku
 const double rasioCover = 0.70;
 
-// Batas lebar satu cover, supaya cover tidak terlalu besar di layar lebar (tablet/desktop)
+// Batas lebar satu cover agar tidak terlalu besar di layar lebar
 const double lebarMaksCover = 140;
 
 // Lebar maksimal satu baris berisi 4 cover beserta jarak antar cover
@@ -13,8 +13,7 @@ double lebarMaksBarisBuku(double jarak) {
   return lebarMaksCover * 4 + jarak * 3;
 }
 
-// Row untuk 4 kolom buku yang lebarnya dibatasi.
-// Di HP baris tetap selebar layar, di layar lebar cover berhenti membesar.
+// Baris untuk 4 buku, di HP selebar layar dan di layar lebar cover berhenti membesar
 class BarisBuku extends StatelessWidget {
   final double jarak;
   final List<Widget> children;

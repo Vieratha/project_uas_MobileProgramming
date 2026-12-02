@@ -4,15 +4,12 @@ import '../../utils/ukuran_buku.dart';
 import '../detail/detail_buku_page.dart';
 import '../exploration/cari_buku_online_page.dart';
 
-// Menampilkan buku hasil pembelian/rental dalam baris 4 kolom,
-// memakai ukuran cover yang sama dengan buku Koleksi lainnya.
+// Menampilkan buku hasil pembelian/rental yg cmn akan berisi 4 buku
 class DaftarBukuTransaksi extends StatelessWidget {
   final Future<List<Map<String, String>>> daftar;
   final double jarak;
   final bool rental;
-  // Jumlah maksimal buku yang ditampilkan (untuk ringkasan di halaman Koleksi)
   final int batas;
-  // Pesan yang ditampilkan jika belum ada buku
   final String pesanKosong;
 
   const DaftarBukuTransaksi({
@@ -29,14 +26,13 @@ class DaftarBukuTransaksi extends StatelessWidget {
     return FutureBuilder<List<Map<String, String>>>(
       future: daftar,
       builder: (context, snapshot) {
-        // Selama data dibaca, belum ditampilkan apa-apa agar pesan kosong tidak berkedip
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const SizedBox(height: 60);
         }
 
         final List<Map<String, String>> buku =
             (snapshot.data ?? []).take(batas).toList();
-        // Empty state: belum ada buku yang dibeli/dirental
+        // Pesan jika belum ada buku yang dibeli/dirental
         if (buku.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -78,7 +74,6 @@ class DaftarBukuTransaksi extends StatelessWidget {
                     for (int i = awal; i < awal + 4; i++) ...[
                       if (i > awal) SizedBox(width: jarak),
                       Expanded(
-                        // Slot kosong jika baris terakhir kurang dari 4 buku
                         child: i < buku.length
                             ? itemBuku(context, buku[i])
                             : const SizedBox(),
@@ -123,7 +118,7 @@ class DaftarBukuTransaksi extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                // Rental yang belum dimulai menampilkan tanggal mulainya
+                // Rental yang belum dimulai akan menampilkan tanggal mulainya
                 statusRental(buku, DateTime.now()) == 'Akan Dimulai'
                     ? 'Mulai ${formatTanggal(buku['tanggalMulai']!)}'
                     : '${sisaHariRental(buku, DateTime.now())} Hari Lagi',

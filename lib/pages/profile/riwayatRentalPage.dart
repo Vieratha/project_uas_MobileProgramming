@@ -12,7 +12,6 @@ class RiwayatRentalPage extends StatefulWidget {
 }
 
 class _RiwayatRentalPageState extends State<RiwayatRentalPage> {
-  // Hanya transaksi rental dari riwayat_transaksi, terbaru di atas
   late final Future<List<Map<String, String>>> riwayatRental =
       TransaksiService().getRiwayat('rental');
 
@@ -21,7 +20,6 @@ class _RiwayatRentalPageState extends State<RiwayatRentalPage> {
     return Scaffold(
       backgroundColor: Colors.white,
 
-      //Ini bagian AppBar
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -139,7 +137,6 @@ class _RentalTransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final String harga = transaksi['harga'] ?? '';
     final String status = statusRental(transaksi, DateTime.now());
-    // Warna label: hijau = Aktif, oranye = Akan Dimulai, abu-abu = Selesai
     final Color warnaStatus = status == 'Aktif'
         ? Colors.green
         : status == 'Akan Dimulai'
@@ -167,7 +164,6 @@ class _RentalTransactionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                //Ini bagian Status Rental
                 Align(
                   alignment: Alignment.topRight,
                   child: Container(
@@ -212,7 +208,6 @@ class _RentalTransactionCard extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                //Ini bagian Durasi Rental dan Harga
                 Row(
                   children: [
                     Container(

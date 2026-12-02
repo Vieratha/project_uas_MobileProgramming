@@ -4,7 +4,6 @@ import '../../services/database_service.dart';
 import '../detail/detail_buku_page.dart';
 import '../exploration/cari_buku_online_page.dart';
 
-// Halaman daftar buku yang disimpan pengguna ke database SQLite.
 class KoleksiSayaPage extends StatefulWidget {
   const KoleksiSayaPage({super.key});
 
@@ -22,7 +21,6 @@ class _KoleksiSayaPageState extends State<KoleksiSayaPage> {
     daftarKoleksi = databaseService.getKoleksi();
   }
 
-  // Membaca ulang isi tabel setelah data berubah
   void muatUlang() {
     setState(() {
       daftarKoleksi = databaseService.getKoleksi();

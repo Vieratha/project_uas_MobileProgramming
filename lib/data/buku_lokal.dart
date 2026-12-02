@@ -1,10 +1,6 @@
-// Sumber data buku lokal (bukan dari API).
-// Setiap buku hanya ditulis satu kali di sini, lalu halaman lain mengambilnya
-// berdasarkan id, sehingga judul, penulis, dan cover selalu sama di semua halaman.
-// 'kategori' (ditampilkan sebagai Genre di Detail Buku) hanya diisi jika ada sumbernya di project.
+// Data buku lokal. Setiap buku ditulis sekali di sini, lalu dipakai semua halaman berdasarkan id
 final List<Map<String, String>> semuaBukuLokal = [
   {
-    // Tahun, halaman, deskripsi, dan kategori diambil dari halaman detail dan pembayaran Rumah Lebah (UTS)
     'id': 'rumah-lebah',
     'judul': 'Rumah Lebah',
     'penulis': 'Ruwi Meita',
@@ -23,7 +19,6 @@ final List<Map<String, String>> semuaBukuLokal = [
     'gambar': 'images/assets/atomichabits.jpg',
   },
   {
-    // Genre dari desain Figma Libra (frame Pengelolaan Buku: Connect Group - Spiritual)
     'id': 'connect-group',
     'judul': 'Connect Group',
     'penulis': 'GMS Church',
@@ -31,8 +26,6 @@ final List<Map<String, String>> semuaBukuLokal = [
     'gambar': 'images/assets/connectgroup.png',
   },
   {
-    // Buku ini tidak ada di Open Library, jadi semua datanya diambil dari sini.
-    // Cover dan penulis dari kartu Lanjutkan Membaca (UTS), genre dari cerita naga di halaman baca UTS.
     'id': 'whether-you-call-me-a-dragon',
     'judul': "Whether You Call Me a Dragon or Not, I'm Going to Sleep",
     'penulis': 'Aseutareuteseu',
@@ -40,7 +33,6 @@ final List<Map<String, String>> semuaBukuLokal = [
     'gambar': 'images/assets/WhetherYouCallMeADragon.png',
   },
   {
-    // Genre dari section Home tempat buku ini ditampilkan (Sastra & Fiksi)
     'id': 'twelve-months',
     'judul': 'Twelve Months',
     'penulis': 'Jim Butcher',
@@ -84,7 +76,6 @@ final List<Map<String, String>> semuaBukuLokal = [
     'gambar': 'images/assets/kebeletkaya.jpeg',
   },
   {
-    // Cover asli belum tersedia, jadi memakai cover Atomic Habits
     'id': 'jangan-belanja',
     'judul': 'Jangan Belanja',
     'penulis': 'Benny Lo',
@@ -163,7 +154,7 @@ final List<Map<String, String>> semuaBukuLokal = [
   },
 ];
 
-// Mengambil beberapa buku berdasarkan id, urutannya mengikuti daftar id
+// Mengambil beberapa buku sesuai urutan id
 List<Map<String, String>> ambilBuku(List<String> daftarId) {
   return daftarId.map((id) {
     return semuaBukuLokal.firstWhere((buku) => buku['id'] == id);

@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
 import '../exploration/cari_buku_online_page.dart';
 
-// Bagian-bagian tampilan yang dipakai bersama oleh Invoice Pembelian dan Invoice Rental,
-// supaya kedua invoice memiliki desain yang sama.
-
 const Color biruLibra = Color(0xff3164ff);
 
-// Data yang tidak ada di transaksi (misalnya transaksi lama) ditampilkan netral
 String nilaiAtauTidakTercatat(String? nilai) {
   return (nilai ?? '').isEmpty ? 'Tidak tercatat' : nilai!;
 }
 
-// Kerangka halaman invoice: latar abu-abu muda dan lebar isi dibatasi agar rapi di desktop
 Widget halamanInvoice({
   required BuildContext context,
   required String judul,
@@ -44,7 +39,6 @@ Widget halamanInvoice({
   );
 }
 
-// Kepala invoice berwarna biru: logo Libra, status, nomor, dan tanggal invoice
 Widget kepalaInvoice({
   required String nomor,
   required String tanggal,
@@ -137,7 +131,6 @@ Widget kepalaInvoice({
   );
 }
 
-// Kartu putih dengan judul bagian, dipakai untuk setiap kelompok informasi
 Widget kartuInvoice({
   required String judul,
   required IconData ikon,
@@ -177,7 +170,6 @@ Widget kartuInvoice({
   );
 }
 
-// Kartu buku: cover, judul, penulis, dan genre
 Widget kartuBukuInvoice(Map<String, String> transaksi) {
   final String genre = transaksi['subjek'] ?? '';
   return Container(
@@ -241,7 +233,6 @@ Widget kartuBukuInvoice(Map<String, String> transaksi) {
   );
 }
 
-// Satu baris informasi: label di kiri, nilai di kanan (nilai panjang turun ke baris baru)
 Widget barisInvoice(String label, String nilai, {Widget? nilaiKhusus}) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 10),
@@ -275,7 +266,6 @@ Widget barisInvoice(String label, String nilai, {Widget? nilaiKhusus}) {
   );
 }
 
-// Label berwarna kecil, contoh: status rental Aktif / Akan Dimulai / Selesai
 Widget labelStatus(String teks, Color warna) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -290,7 +280,6 @@ Widget labelStatus(String teks, Color warna) {
   );
 }
 
-// Kotak total pembayaran yang menonjol di bagian bawah
 Widget kotakTotal(String total) {
   final bool tidakTercatat = total == 'Tidak tercatat';
   return Container(
@@ -326,7 +315,6 @@ Widget kotakTotal(String total) {
   );
 }
 
-// Kotak keterangan kecil di bawah invoice
 Widget catatanInvoice(IconData ikon, String teks) {
   return Container(
     margin: const EdgeInsets.only(top: 14),
@@ -351,7 +339,6 @@ Widget catatanInvoice(IconData ikon, String teks) {
   );
 }
 
-// Tombol ke halaman Riwayat, hanya dipakai jika invoice dibuka setelah pembayaran
 Widget tombolRiwayat(BuildContext context, String label, Widget halamanRiwayat) {
   return Padding(
     padding: const EdgeInsets.only(top: 20),

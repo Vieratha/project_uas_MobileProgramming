@@ -12,7 +12,6 @@ class RiwayatPembelianPage extends StatefulWidget {
 }
 
 class _RiwayatPembelianPageState extends State<RiwayatPembelianPage> {
-  // Hanya transaksi beli dari riwayat_transaksi, terbaru di atas
   late final Future<List<Map<String, String>>> riwayatBeli =
       TransaksiService().getRiwayat('beli');
 
@@ -21,7 +20,6 @@ class _RiwayatPembelianPageState extends State<RiwayatPembelianPage> {
     return Scaffold(
       backgroundColor: Colors.white,
 
-      //Ini bagian AppBar
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -138,7 +136,6 @@ class _TransactionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String harga = transaksi['harga'] ?? '';
-    // Transaksi lama (dari versi aplikasi sebelumnya) tidak punya harga dan tanggal
     final bool dataImpor = transaksi['sumber'] == 'impor';
 
     return Container(
@@ -158,7 +155,6 @@ class _TransactionCard extends StatelessWidget {
 
           const SizedBox(width: 10),
 
-          //Ini bagian Informasi Buku
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +217,6 @@ class _TransactionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        // Sama seperti Riwayat Rental: jenis • detail (akses)
                         (transaksi['akses'] ?? '').isEmpty
                             ? 'Pembelian'
                             : 'Pembelian • ${transaksi['akses']}',
@@ -248,7 +243,6 @@ class _TransactionCard extends StatelessWidget {
 
                 const SizedBox(height: 10),
 
-                //Ini bagian Tanggal dan Invoice
                 Row(
                   children: [
                     Text(
@@ -263,7 +257,6 @@ class _TransactionCard extends StatelessWidget {
 
                     const Spacer(),
 
-                    //Ini bagian Tombol Lihat Invoice
                     InkWell(
                       onTap: () {
                         Navigator.push(

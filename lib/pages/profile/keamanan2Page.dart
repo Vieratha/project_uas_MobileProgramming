@@ -43,7 +43,6 @@ class _Keamanan2PageState extends State<Keamanan2Page> {
     return Scaffold(
       backgroundColor: Colors.white,
 
-      //Ini bagian AppBar
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,

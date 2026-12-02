@@ -19,13 +19,9 @@ class ExplorationPage extends StatefulWidget {
 }
 
 class _ExplorationPageState extends State<ExplorationPage> {
-  //Untuk mengetik pada search bar
   final TextEditingController searchController =
   TextEditingController();
-  //Untuk mengetahui apakah search bar sedang aktif
   bool searchAktif = false;
-  //Ini bagian daftar buku yang digunakan pada halaman eksplorasi
-  //Data diambil dari sumber data lokal terpusat (lib/data/buku_lokal.dart)
   final List<Map<String, String>> daftarBuku = ambilBuku([
     'bumi',
     'laskar-pelangi',
@@ -42,14 +38,12 @@ class _ExplorationPageState extends State<ExplorationPage> {
     super.dispose();
   }
 
-  //Ini bagian untuk mengaktifkan search
   void mulaiSearch() {
     setState(() {
       searchAktif = true;
     });
   }
 
-  //Ini bagian untuk menutup search
   void tutupSearch() {
     jedaKetik?.cancel();
     setState(() {
@@ -58,10 +52,8 @@ class _ExplorationPageState extends State<ExplorationPage> {
     });
   }
 
-  //Kategori yang sedang dipilih pada halaman eksplorasi
   String kategoriAktif = 'Semua';
 
-  //Daftar pilihan kategori, hanya kategori yang benar-benar ada di daftarBuku
   final List<String> daftarKategori = [
     'Semua',
     'Fiksi',
@@ -72,7 +64,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
 
   final BookService bookService = BookService();
 
-  //Query Open Library (Search API) untuk setiap kategori
   final Map<String, String> queryKategori = {
     'Semua': 'subject:bestsellers',
     'Fiksi': 'subject:"literary fiction"',
@@ -81,11 +72,9 @@ class _ExplorationPageState extends State<ExplorationPage> {
     'Keuangan': 'subject:"personal finance"',
   };
 
-  //Future disimpan di state agar request tidak diulang setiap build (PPT 11 slide 17)
   late Future<List<Book>> bukuApi;
   Future<List<Book>>? hasilCariApi;
 
-  //Timer untuk menunggu pengguna selesai mengetik sebelum mengirim request
   Timer? jedaKetik;
 
   @override
@@ -107,14 +96,12 @@ class _ExplorationPageState extends State<ExplorationPage> {
     });
   }
 
-  //Buku API diubah ke bentuk Map agar bisa memakai card yang sudah ada
+  //Ini bagian mengubah buku dari API agar bentuknya sama dengan buku dari local
   Map<String, String> bukuKeMap(Book buku) {
-    //Baris kategori pada card menampilkan sumber data
     return {...buku.keMap(), 'kategori': 'Open Library'};
   }
 
-  //Data lokal di bawah ini hanya dipakai sebagai cadangan saat API gagal
-  //Ini bagian untuk mengambil buku sesuai kategori yang dipilih
+  //Ini bagian untuk mengambil buku sesuai kategori
   List<Map<String, String>> bukuSesuaiKategori() {
     if (kategoriAktif == 'Semua') {
       return daftarBuku;
@@ -153,7 +140,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
       body: SafeArea(
         child: Column(
           children: [
-            //Ini bagian Search Bar
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 20,
@@ -163,14 +149,11 @@ class _ExplorationPageState extends State<ExplorationPage> {
               ),
               child: Row(
                 children: [
-                  //Ini bagian tombol Back
                   InkWell(
                     onTap: () {
                       if (searchAktif) {
                         tutupSearch();
                       } else {
-                        //Eksplorasi adalah halaman utama (dibuka dari navbar),
-                        //jadi tombol Back kembali ke Beranda, bukan pop ke halaman sebelum login
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
@@ -192,7 +175,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
                   ),
 
                   const SizedBox(width: 12),
-                  //Ini bagian Search Field
                   Expanded(
                     child: Container(
                       height: 48,
@@ -224,7 +206,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
                                 setState(() {
                                   hasilCariApi = null;
                                 });
-                                //Request dikirim 0,6 detik setelah pengguna berhenti mengetik
                                 jedaKetik?.cancel();
                                 jedaKetik = Timer(
                                   const Duration(milliseconds: 600),
@@ -239,7 +220,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
                             ),
                           ),
 
-                          //Ini bagian tombol untuk menghapus pencarian
                           if (searchAktif &&
                               searchController.text.isNotEmpty)
                             InkWell(
@@ -270,7 +250,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
               ),
             ),
 
-            //Ini bagian isi halaman
             Expanded(
               child: searchAktif
                   ? tampilanSearch()
@@ -279,25 +258,20 @@ class _ExplorationPageState extends State<ExplorationPage> {
           ],
         ),
       ),
-      //Ini bagian Navbar bawah
       bottomNavigationBar:
       _buildBottomNavigation(isMobile),
     );
   }
 
   //Ini bagian tampilan utama Eksplorasi
-  //Sumber pola: PPT Pertemuan 11 (slide 17-19, FutureBuilder dengan kondisi loading, error, data)
   Widget tampilanEksplorasi() {
     return FutureBuilder<List<Book>>(
       future: bukuApi,
       builder: (context, snapshot) {
         final bool memuat =
             snapshot.connectionState == ConnectionState.waiting;
-        //Saat memuat ulang, error sebelumnya masih tersimpan, jadi dicek juga apakah sedang memuat
         final bool gagal = snapshot.hasError && !memuat;
 
-        //Mungkin Anda Suka dan Buku Pilihan memakai daftar yang sama agar konsisten dengan kategori
-        //Jika API gagal, dipakai data lokal sebagai cadangan
         final List<Map<String, String>> bukuKategori = gagal
             ? bukuSesuaiKategori()
             : (snapshot.data ?? []).map(bukuKeMap).toList();
@@ -321,7 +295,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
         CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 10),
-          //Ini bagian Mungkin Anda Suka
           const Text(
             'Mungkin Anda Suka',
             style: TextStyle(
@@ -331,8 +304,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
           ),
 
           const SizedBox(height: 20),
-          //Ini bagian daftar buku rekomendasi
-          //Tinggi daftar = tinggi cover + ruang untuk judul, penulis, dan kategori
           if (gagal)
             pesanCadangan(() {
               setState(() {
@@ -361,7 +332,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
 
           const SizedBox(height: 30),
-          //Ini bagian Kategori
           const Text(
             'Kategori',
             style: TextStyle(
@@ -381,7 +351,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
           ),
 
           const SizedBox(height: 30),
-          //Ini bagian Buku Pilihan
           const Text(
             'Buku Pilihan',
             style: TextStyle(
@@ -404,10 +373,9 @@ class _ExplorationPageState extends State<ExplorationPage> {
     );
   }
 
-  //Ini bagian tampilan saat Search aktif
+  //Ini bagian tampilan saat pencarian aktif
   Widget tampilanSearch() {
     String keyword = searchController.text;
-    //Ini bagian Pencarian Populer saat belum mengetik
     if (keyword.isEmpty) {
       return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -435,7 +403,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
             pencarianPopuler('Romansa'),
 
             const SizedBox(height: 30),
-            //Ini bagian Mungkin Anda Suka saat Search
             const Text(
               'Mungkin Anda Suka',
               style: TextStyle(
@@ -472,8 +439,7 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
           ),
 
-          //Ini bagian tombol mencari keyword yang sama di Open Library
-          //Disembunyikan sementara, ubah visible menjadi true untuk menampilkan lagi
+          //Tombol cari di Open Library disembunyikan, ubah visible menjadi true untuk menampilkan
           Visibility(
             visible: false,
             child: Padding(
@@ -503,11 +469,9 @@ class _ExplorationPageState extends State<ExplorationPage> {
           ),
 
           const SizedBox(height: 20),
-          //Ini bagian hasil pencarian dari Open Library
           FutureBuilder<List<Book>>(
             future: hasilCariApi,
             builder: (context, snapshot) {
-              //Loading: request berjalan atau masih menunggu pengguna selesai mengetik
               if (hasilCariApi == null ||
                   snapshot.connectionState == ConnectionState.waiting) {
                 return const Padding(
@@ -516,7 +480,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
                 );
               }
 
-              //Error: tampilkan hasil dari data lokal sebagai cadangan
               List<Map<String, String>> hasil;
               if (snapshot.hasError) {
                 hasil = hasilPencarian();
@@ -598,7 +561,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
     );
   }
 
-  //Cover buku dengan sudut membulat (coverBuku sudah menangani assets, internet, dan fallback)
   Widget gambarBuku(String gambar, double lebar, double tinggi) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
@@ -606,13 +568,11 @@ class _ExplorationPageState extends State<ExplorationPage> {
     );
   }
 
-  //Lebar kartu Mungkin Anda Suka: sekitar 3 kartu terlihat di layar, dibatasi di layar lebar
   double lebarKartu() {
     final double screenWidth = MediaQuery.of(context).size.width;
     return min((screenWidth - 70) / 3, lebarMaksCover);
   }
 
-  //Ini bagian kartu buku pada Mungkin Anda Suka
   Widget kartuBuku(
       Map<String, String> buku) {
     return InkWell(
@@ -779,7 +739,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
     final bool aktif = kategoriAktif == nama;
 
     return InkWell(
-      //Memilih kategori lalu memuat buku kategori tersebut dari API
       onTap: () {
         if (kategoriAktif == nama) return;
         setState(() {
@@ -796,7 +755,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
           horizontal: 18,
           vertical: 10,
         ),
-        //Kategori yang aktif diberi warna biru agar terlihat jelas
         decoration: BoxDecoration(
           color: aktif
               ? const Color(0xff3164ff)
@@ -833,7 +791,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
     );
   }
 
-  //Ini bagian Navbar bawah
   Widget _buildBottomNavigation(
       bool isMobile) {
     return Container(
@@ -915,8 +872,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
   }
 }
 
-
-//Ini bagian item Navbar
 class _BottomMenu extends StatelessWidget {
   final String icon;
   final String label;

@@ -2,10 +2,8 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import '../models/book.dart';
 
-// Menyimpan koleksi buku di database SQLite pada perangkat.
-// Sumber pola: PPT Pertemuan 10 - Data Persistence (slide 12-13 tabel dan CRUD, slide 15 sqflite).
+// Menyimpan koleksi buku di database SQLite
 class DatabaseService {
-  // Database cukup dibuka sekali, lalu dipakai ulang
   static Database? database;
 
   Future<Database> getDatabase() async {
@@ -17,7 +15,6 @@ class DatabaseService {
     database = await openDatabase(
       lokasi,
       version: 1,
-      // Tabel dibuat saat database pertama kali dibuat
       onCreate: (db, version) async {
         await db.execute(
           'CREATE TABLE koleksi('
@@ -32,11 +29,9 @@ class DatabaseService {
     return database!;
   }
 
-  // Mengembalikan false jika buku sudah ada di koleksi
   Future<bool> tambahKoleksi(Book buku) async {
     final Database db = await getDatabase();
 
-    // Nilai input memakai parameter ?, tidak digabung ke teks SQL (PPT 10 slide 13)
     final List<Map<String, dynamic>> hasil = await db.query(
       'koleksi',
       where: 'id = ?',

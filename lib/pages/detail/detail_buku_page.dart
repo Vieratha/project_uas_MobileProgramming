@@ -9,7 +9,7 @@ import 'bacaNovelPage.dart';
 import 'paymentPembelian.dart';
 import 'paymentRental.dart';
 
-// Membuka halaman detail dari card buku (data Map dari Home, Eksplorasi, atau Lihat Semua)
+// Membuka halaman detail dari kartu buku di Beranda, Eksplorasi, atau Lihat Semua
 void bukaDetailBuku(BuildContext context, Map<String, String> buku) {
   Navigator.push(
     context,
@@ -32,7 +32,6 @@ class DetailBukuPage extends StatefulWidget {
 class _DetailBukuPageState extends State<DetailBukuPage> {
   final TransaksiService transaksiService = TransaksiService();
   late Future<String> deskripsi;
-  // true jika buku sudah dibeli atau rental-nya sedang aktif (menentukan label tombol Baca)
   late Future<bool> aksesPenuh;
 
   @override
@@ -42,8 +41,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     aksesPenuh = cekAksesPenuh(widget.buku.id);
   }
 
-  // Deskripsi lengkap tidak ikut di hasil pencarian, jadi diambil terpisah dari API.
-  // Jika tidak ada, dipakai kalimat pertama buku (jika ada)
+  // Deskripsi lengkap akan diambil dari API, tpi jika kosong akan dipakai kalimat pertama dari buku
   Future<String> ambilDeskripsi() async {
     final String dariApi = await BookService().ambilDeskripsi(widget.buku.id);
     return dariApi.isNotEmpty ? dariApi : widget.buku.deskripsi;
@@ -56,7 +54,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  // Setelah kembali (misalnya selesai membeli), hak akses baca dicek ulang
   Future<void> bukaHalaman(Widget halaman) async {
     await Navigator.push(
       context,
@@ -68,7 +65,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     });
   }
 
-  // Semua buku dibeli lewat halaman Pembayaran Pembelian (layout UTS)
   Future<void> beliBuku() async {
     if (await transaksiService.sudahDimiliki(widget.buku.id)) {
       tampilkanPesan('Buku ini sudah ada di Buku Dimiliki');
@@ -77,13 +73,11 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     bukaHalaman(PembayaranPembelianPage(buku: widget.buku));
   }
 
-  // Semua buku dirental lewat halaman Pembayaran Rental (layout UTS)
   Future<void> rentalBuku() async {
     if (await transaksiService.sudahDimiliki(widget.buku.id)) {
       tampilkanPesan('Buku ini sudah kamu miliki, tidak perlu dirental');
       return;
     }
-    // Rental yang masih Akan Dimulai atau Aktif tidak boleh dibuat lagi
     if (await transaksiService.sedangDirental(widget.buku.id)) {
       tampilkanPesan('Buku ini masih punya rental yang aktif atau terjadwal');
       return;
@@ -99,7 +93,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           ? 'Buku disimpan ke koleksi'
           : 'Buku sudah ada di koleksi';
     } catch (e) {
-      // SQLite (sqflite) tidak didukung di web, jadi fitur ini hanya untuk Android
       pesan = 'Gagal menyimpan. Koleksi hanya tersedia di Android.';
     }
 
@@ -109,7 +102,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  // Kotak kecil berisi satu informasi buku, contoh: Tahun Terbit
   Widget infoBuku(String label, String isi, {String kosong = 'Tidak tersedia'}) {
     return Container(
       width: double.infinity,
@@ -121,7 +113,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
       child: Column(
         children: [
           Text(
-            // Data yang tidak ada di API tidak dikarang
             isi.isEmpty ? kosong : isi,
             textAlign: TextAlign.center,
             maxLines: 3,
@@ -186,7 +177,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(22, 10, 22, 30),
         child: Center(
-          //Lebar isi dibatasi agar tetap rapi di layar lebar
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 700),
             child: Column(
@@ -236,8 +226,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
                 const SizedBox(height: 20),
 
-                //Tahun dan Halaman pendek, jadi bersebelahan dengan tinggi yang sama.
-                //Genre bisa panjang, jadi diberi baris sendiri selebar layar
                 Row(
                   children: [
                     Expanded(child: infoBuku('Tahun Terbit', buku.tahun)),
@@ -246,14 +234,13 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                //Genre berasal dari subject Open Library atau kategori buku lokal
                 infoBuku('Genre', buku.subjek, kosong: 'Genre tidak tersedia'),
 
                 const SizedBox(height: 20),
 
                 Row(
                   children: [
-                    // Harga baru ditampilkan di halaman pembayaran (sesuai akses / durasi)
+                    // Harga baru ditampilkan di halaman pembayaran yg sesuai akses/durasi
                     tombol('Beli', const Color(0xff3164ff), beliBuku),
                     const SizedBox(width: 12),
                     tombol('Rental', const Color(0xff35ad78), rentalBuku),
@@ -262,7 +249,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
                 const SizedBox(height: 12),
 
-                // Tombol Baca: semua bab jika punya akses, selain itu hanya cuplikan Bab 1
+                // Tombol Baca di mana akan kasih akses baca jika beli/rental
                 FutureBuilder<bool>(
                   future: aksesPenuh,
                   builder: (context, snapshot) {
@@ -291,8 +278,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                   },
                 ),
 
-                // Tombol Simpan ke Koleksi disembunyikan sementara,
-                // ubah visible menjadi true untuk menampilkan lagi
+                // Tombol Simpan ke Koleksi disembunyikan, ubah visible menjadi true untuk menampilkan
                 Visibility(
                   visible: false,
                   child: Padding(

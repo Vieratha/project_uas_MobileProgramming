@@ -3,10 +3,8 @@ import '../../services/transaksi_service.dart';
 import 'invoice_tampilan.dart';
 import 'riwayatRentalPage.dart';
 
-// Invoice dibuat dari satu data transaksi rental di riwayat_transaksi (data yang sama dengan Riwayat)
 class InvoiceRentalPage extends StatelessWidget {
   final Map<String, String> transaksi;
-  // true jika invoice dibuka langsung setelah pembayaran (bukan dari Riwayat)
   final bool dariPembayaran;
 
   const InvoiceRentalPage({
@@ -17,13 +15,10 @@ class InvoiceRentalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Transaksi lama (dari versi aplikasi sebelumnya) tidak punya nomor, harga, dan metode
     final bool tanpaNomor = transaksi['sumber'] == 'impor';
     final String harga = transaksi['harga'] ?? '';
     final String tanggal = formatTanggal(transaksi['tanggal'] ?? '');
     final String mulai = formatTanggal(transaksi['tanggalMulai'] ?? '');
-
-    // Status dihitung ulang dari tanggal yang tersimpan setiap kali invoice dibuka
     final String status = statusRental(transaksi, DateTime.now());
     final int sisa = sisaHariRental(transaksi, DateTime.now());
     final Color warnaStatus = status == 'Aktif'
@@ -99,7 +94,6 @@ class InvoiceRentalPage extends StatelessWidget {
           ],
         ),
 
-        // Harga transaksi lama tidak diketahui, jadi tidak dikarang
         kotakTotal(
           harga.isEmpty ? 'Tidak tercatat' : formatRupiah(int.parse(harga)),
         ),

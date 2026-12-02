@@ -29,12 +29,9 @@ class KoleksiRentalPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-
-      //Ini bagian Isi Halaman
       body: SafeArea(
         child: Column(
           children: [
-            //Ini bagian Isi Buku Rental
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
@@ -65,7 +62,6 @@ class KoleksiRentalPage extends StatelessWidget {
 
                           const SizedBox(height: 12),
 
-                          //Ini bagian Judul Buku Rental
                           const Text(
                             'Buku Rental',
                             style: TextStyle(
@@ -84,7 +80,7 @@ class KoleksiRentalPage extends StatelessWidget {
                             pesanKosong: 'Kamu belum memiliki rental aktif.',
                           ),
 
-                          //Ini bagian Rental yang tanggal mulainya belum tiba (hanya tampil jika ada)
+                          //Ini bagian Rental yang tanggal mulainya belum tiba
                           FutureBuilder<List<Map<String, String>>>(
                             future: TransaksiService().getRentalTerjadwal(),
                             builder: (context, snapshot) {
@@ -127,7 +123,6 @@ class KoleksiRentalPage extends StatelessWidget {
               ),
             ),
 
-            //Ini bagian Navbar bawah
             _buildBottomNavigation(isMobile),
           ],
         ),
@@ -135,7 +130,6 @@ class KoleksiRentalPage extends StatelessWidget {
     );
   }
 
-  //Ini bagian Navbar bawah
   Widget _buildBottomNavigation(bool isMobile) {
     return Container(
       width: double.infinity,
@@ -189,13 +183,10 @@ class KoleksiRentalPage extends StatelessWidget {
   }
 }
 
-
-//Ini bagian Item Navbar
 class _BottomMenu extends StatelessWidget {
   final String icon;
   final String label;
   final bool selected;
-  // Halaman utama yang dibuka saat menu ditekan
   final Widget halaman;
 
   const _BottomMenu({
@@ -208,7 +199,6 @@ class _BottomMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      // Riwayat halaman dihapus agar tombol Back tidak kembali ke halaman lama
       onTap: () {
         Navigator.pushAndRemoveUntil(
           context,

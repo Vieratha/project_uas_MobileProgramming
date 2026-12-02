@@ -5,8 +5,6 @@ import '../../services/transaksi_service.dart';
 import '../exploration/cari_buku_online_page.dart';
 import '../profile/invoiceRentalPage.dart';
 
-// Halaman rental dari UTS, sekarang dipakai untuk semua buku.
-// Harga mengikuti kategori buku dan durasi yang dipilih.
 class PembayaranRentalPage extends StatefulWidget {
   final Book buku;
 
@@ -21,14 +19,12 @@ class _PembayaranRentalPageState
     extends State<PembayaranRentalPage> {
 
   String durasiRental = '7 Hari';
-  // Buku rental hanya bisa dibaca online
   static const String aksesRental = 'Baca Online';
 
   String? metodePembayaran;
 
   DateTime? tanggalRental;
 
-  // Controller agar isi form bisa dibaca saat pembayaran
   final TextEditingController namaController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController teleponController = TextEditingController();
@@ -36,7 +32,6 @@ class _PembayaranRentalPageState
 
   bool sedangMenyimpan = false;
 
-  // Contoh: '14 Hari' menjadi 14
   int get durasiHari => int.parse(durasiRental.split(' ').first);
 
   int get harga => hargaRental(widget.buku.subjek, durasiHari);
@@ -47,7 +42,6 @@ class _PembayaranRentalPageState
     isiDataAkun();
   }
 
-  // Form diisi otomatis dari data akun, pengguna tetap bisa mengubahnya
   Future<void> isiDataAkun() async {
     final AkunService akun = AkunService();
     final String nama = await akun.getNama();
@@ -87,7 +81,6 @@ class _PembayaranRentalPageState
     return Scaffold(
       backgroundColor: Colors.white,
 
-      //Ini bagian AppBar
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -126,7 +119,6 @@ class _PembayaranRentalPageState
         ),
       ),
 
-      //Ini bagian Isi Halaman
       body: SingleChildScrollView(
         child: Center(
           child: SizedBox(
@@ -142,8 +134,6 @@ class _PembayaranRentalPageState
                 crossAxisAlignment:
                 CrossAxisAlignment.start,
                 children: [
-
-                  //Ini bagian Informasi Buku
                   Row(
                     crossAxisAlignment:
                     CrossAxisAlignment.start,
@@ -214,7 +204,6 @@ class _PembayaranRentalPageState
 
                   const Divider(),
 
-                  //Ini bagian Informasi Anda
                   const Text(
                     'Informasi Anda',
                     style: TextStyle(
@@ -285,7 +274,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  // Buku rental hanya dibaca di aplikasi, jadi alamat tidak wajib
                   TextField(
                     controller: alamatController,
                     maxLines: 2,
@@ -301,7 +289,6 @@ class _PembayaranRentalPageState
 
                   const Divider(),
 
-                  //Ini bagian Informasi Buku
                   const Text(
                     'Informasi Buku',
                     style: TextStyle(
@@ -338,7 +325,6 @@ class _PembayaranRentalPageState
 
                   const Divider(),
 
-                  //Ini bagian Detail Rental
                   const Text(
                     'Detail Rental',
                     style: TextStyle(
@@ -430,7 +416,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  //Ini bagian Harga Rental
                   const Text(
                     'Harga Rental',
                     style: TextStyle(fontSize: 11),
@@ -468,7 +453,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 8),
 
-                  //Ini bagian Tanggal Rental
                   const Text(
                     'Tanggal Mulai Rental',
                     style: TextStyle(fontSize: 11),
@@ -476,7 +460,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  //Ini bagian Pilihan Tanggal Rental
                   InkWell(
                     onTap: pilihTanggal,
                     borderRadius:
@@ -547,7 +530,6 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  //Ini bagian Akses Buku (rental hanya Baca Online)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
                     child: Row(
@@ -580,7 +562,6 @@ class _PembayaranRentalPageState
 
                   const Divider(),
 
-                  //Ini bagian Metode Pembayaran
                   const Text(
                     'Metode Pembayaran',
                     style: TextStyle(
@@ -621,7 +602,6 @@ class _PembayaranRentalPageState
 
                   const Divider(),
 
-                  //Ini bagian Ringkasan Pembayaran
                   Container(
                     padding:
                     const EdgeInsets.all(14),
@@ -701,7 +681,6 @@ class _PembayaranRentalPageState
 
                         const SizedBox(height: 8),
 
-                        //Ini bagian Periode Rental
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment
@@ -731,7 +710,6 @@ class _PembayaranRentalPageState
 
                         const SizedBox(height: 8),
 
-                        //Ini bagian Harga Rental
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment
@@ -762,7 +740,6 @@ class _PembayaranRentalPageState
 
                         const SizedBox(height: 4),
 
-                        //Ini bagian Total Pembayaran
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment
@@ -791,12 +768,10 @@ class _PembayaranRentalPageState
 
                         const SizedBox(height: 14),
 
-                        //Ini bagian Tombol Lanjut
                         SizedBox(
                           width: double.infinity,
                           height: 42,
                           child: InkWell(
-                            // Dinonaktifkan selama menyimpan agar transaksi tidak tersimpan dua kali
                             onTap: sedangMenyimpan
                                 ? null
                                 : prosesRental,
@@ -885,12 +860,10 @@ class _PembayaranRentalPageState
         '${tanggal.year}';
   }
 
-  //Ini bagian Menentukan Harga Rental (dari kategori buku dan durasi)
   String teksHargaRental() {
     return formatRupiah(harga);
   }
 
-  // Mengecek isi form, mengembalikan pesan kesalahan atau null jika sudah benar
   String? cekForm() {
     if (namaController.text.trim().isEmpty) {
       return 'Nama lengkap wajib diisi.';
@@ -911,7 +884,6 @@ class _PembayaranRentalPageState
     return null;
   }
 
-  // Dialog konfirmasi sebelum transaksi disimpan, true jika pengguna menekan Bayar
   Future<bool> konfirmasiPembayaran() async {
     final bool? setuju = await showDialog<bool>(
       context: context,
@@ -939,9 +911,7 @@ class _PembayaranRentalPageState
     return setuju == true;
   }
 
-  //Ini bagian Proses Rental
   Future<void> prosesRental() async {
-    // Mencegah proses berjalan dua kali jika tombol ditekan berulang
     if (sedangMenyimpan) return;
 
     //Ini bagian Mengecek Form, Tanggal, dan Metode Pembayaran
@@ -974,8 +944,6 @@ class _PembayaranRentalPageState
       return;
     }
 
-    // Tombol Lanjut dikunci selama dialog terbuka, dibuka lagi jika Batal.
-    // Transaksi baru disimpan setelah pengguna menekan Bayar.
     setState(() {
       sedangMenyimpan = true;
     });
@@ -986,7 +954,7 @@ class _PembayaranRentalPageState
       return;
     }
 
-    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
+    //Ini bagian Menyimpan Transaksi
     final Map<String, String> transaksi = await TransaksiService().rental(
       buku: widget.buku,
       durasi: durasiHari,
@@ -1000,7 +968,7 @@ class _PembayaranRentalPageState
     );
     if (!mounted) return;
 
-    //Ini bagian Pop Up Rental Berhasil
+    //Ini bagian Popup Rental Berhasil
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -1079,7 +1047,6 @@ class _PembayaranRentalPageState
     );
   }
 
-  //Ini bagian Pilihan Informasi Buku
   Widget pilihanBuku(
       String label,
       String isi,
@@ -1138,7 +1105,6 @@ class _PembayaranRentalPageState
     );
   }
 
-  //Ini bagian Item Metode Pembayaran
   Widget metodePembayaranItem(
       String nama,
       String keterangan,

@@ -23,7 +23,6 @@ class _SignupPageState extends State<SignupPage> {
   bool confirmPasswordVisible = false;
 
   Future<void> daftar() async {
-    // Validasi: semua kolom wajib diisi
     if (namaController.text.isEmpty ||
         emailController.text.isEmpty ||
         passwordController.text.isEmpty ||
@@ -36,7 +35,6 @@ class _SignupPageState extends State<SignupPage> {
       return;
     }
 
-    // Password dan konfirmasi password harus sama
     if (passwordController.text != confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -46,7 +44,7 @@ class _SignupPageState extends State<SignupPage> {
       return;
     }
 
-    // Akun disimpan ke perangkat agar tetap ada setelah aplikasi ditutup
+    // Akun akan disimpan ke perangkat agar tetap ada setelah aplikasi ditutup
     await AkunService().simpanAkun(
       namaController.text,
       emailController.text,
@@ -89,7 +87,6 @@ class _SignupPageState extends State<SignupPage> {
             child: Column(
               children: [
                 const SizedBox(height: 15),
-                // Tombol Back
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(

@@ -19,7 +19,7 @@ class KoleksiPage extends StatelessWidget {
     //Ini bagian untuk menentukan padding halaman
     final double horizontalPadding = isMobile ? 13 : 24;
 
-    //Ini bagian untuk menentukan lebar maksimum buku seperti HomePage
+    //Ini bagian untuk menentukan lebar maksimum buku
     final double contentWidth =
     screenWidth > 1100 ? 1100 : screenWidth - (horizontalPadding * 2);
 
@@ -32,12 +32,9 @@ class KoleksiPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-
-      //Ini bagian Isi Halaman
       body: SafeArea(
         child: Column(
           children: [
-            //Ini bagian Isi Collection
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
@@ -69,8 +66,7 @@ class KoleksiPage extends StatelessWidget {
                         ),
                       ),
 
-                      //Ini bagian tombol ke Koleksi Saya (buku tersimpan di SQLite)
-                      //Disembunyikan sementara, ubah visible menjadi true untuk menampilkan lagi
+                      //Tombol ke Koleksi Saya (SQLite) disembunyikan, ubah visible menjadi true untuk menampilkan
                       Visibility(
                         visible: false,
                         child: Padding(
@@ -104,7 +100,6 @@ class KoleksiPage extends StatelessWidget {
 
                       const SizedBox(height: 24),
 
-                      //Ini bagian Buku Dimiliki
                       _buildBukuDimiliki(
                         context,
                         cardWidth,
@@ -113,7 +108,6 @@ class KoleksiPage extends StatelessWidget {
 
                       const SizedBox(height: 30),
 
-                      //Ini bagian Rental Aktif
                       _buildRentalAktif(
                         context,
                         cardWidth,
@@ -125,7 +119,6 @@ class KoleksiPage extends StatelessWidget {
               ),
             ),
 
-            //Ini bagian Navbar bawah
             _buildBottomNavigation(
               context,
               isMobile,
@@ -156,7 +149,6 @@ class KoleksiPage extends StatelessWidget {
       ),
       child: Column(
         children: [
-          //Ini bagian Header Buku Dimiliki
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -176,7 +168,6 @@ class KoleksiPage extends StatelessWidget {
 
               const SizedBox(width: 15),
 
-              //Ini bagian Judul dan Deskripsi Buku Dimiliki
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,7 +198,7 @@ class KoleksiPage extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          //Ini bagian Card Buku Dimiliki
+          //Ini bagian Kartu Buku Dimiliki
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(
@@ -228,7 +219,7 @@ class KoleksiPage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                //Ini bagian Daftar Buku Dimiliki (maksimal 4 terbaru)
+                //Ini bagian Daftar Buku Dimiliki
                 DaftarBukuTransaksi(
                   daftar: TransaksiService().getDimiliki(),
                   jarak: bookSpacing,
@@ -246,7 +237,6 @@ class KoleksiPage extends StatelessWidget {
 
                 const SizedBox(height: 7),
 
-                //Ini bagian Total Buku Dimiliki
                 Row(
                   children: [
                     const Icon(
@@ -257,7 +247,6 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    //Total buku yang sudah dibeli
                     Expanded(
                       child: FutureBuilder<List<Map<String, String>>>(
                         future: TransaksiService().getDimiliki(),
@@ -331,7 +320,6 @@ class KoleksiPage extends StatelessWidget {
       ),
       child: Column(
         children: [
-          //Ini bagian Header Rental Aktif
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -351,7 +339,6 @@ class KoleksiPage extends StatelessWidget {
 
               const SizedBox(width: 15),
 
-              //Ini bagian Judul dan Deskripsi Rental Aktif
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -382,7 +369,6 @@ class KoleksiPage extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          //Ini bagian Card Rental Aktif
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(
@@ -403,7 +389,7 @@ class KoleksiPage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                //Ini bagian Daftar Buku Rental (maksimal 4 terbaru)
+                //Ini bagian Daftar Buku Rental
                 DaftarBukuTransaksi(
                   daftar: TransaksiService().getRentalAktif(),
                   jarak: bookSpacing,
@@ -422,7 +408,6 @@ class KoleksiPage extends StatelessWidget {
 
                 const SizedBox(height: 7),
 
-                //Ini bagian Total Buku Rental
                 Row(
                   children: [
                     const Icon(
@@ -433,7 +418,7 @@ class KoleksiPage extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    //Total rental aktif, ditambah jumlah rental yang akan dimulai (jika ada)
+                    // Ini bagian jumlah rental yang "Akan Dimulai"
                     Expanded(
                       child: FutureBuilder<List<List<Map<String, String>>>>(
                         future: Future.wait([
@@ -494,7 +479,6 @@ class KoleksiPage extends StatelessWidget {
     );
   }
 
-  //Ini bagian Navbar bawah
   Widget _buildBottomNavigation(
       BuildContext context,
       bool isMobile,
@@ -573,7 +557,6 @@ class KoleksiPage extends StatelessWidget {
   }
 }
 
-//Ini bagian Item Navbar
 class _BottomMenu extends StatelessWidget {
   final String icon;
   final String label;

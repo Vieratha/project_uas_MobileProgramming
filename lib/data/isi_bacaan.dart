@@ -1,10 +1,4 @@
-// Isi bacaan untuk halaman Baca Buku.
-// Sesuai ketentuan UAS, fitur membaca cukup berupa tampilan (mockup),
-// jadi buku pada umumnya memakai 5 bab cuplikan pendek yang ditulis sendiri untuk Libra Mobile.
-// Kata {judul} diganti dengan judul buku yang sedang dibaca.
-// Buku yang punya isi sendiri (lihat isiBacaanNaga di bawah) memakai isinya masing-masing.
-
-// Mengambil isi bacaan sesuai buku, buku lain memakai isi cuplikan umum
+// Isi bacaan untuk halaman Baca Buku
 List<Map<String, dynamic>> ambilIsiBacaan(String idBuku) {
   if (idBuku == 'whether-you-call-me-a-dragon') {
     return isiBacaanNaga;
@@ -72,10 +66,6 @@ const List<Map<String, dynamic>> isiBacaan = [
   },
 ];
 
-// Isi khusus buku 'Whether You Call Me a Dragon or Not, I'm Going to Sleep'.
-// Teks diambil dari dokumen tulisan pemilik project (Prolog dan Bab 1, terjemahan bahasa Indonesia).
-// Dokumen hanya berisi Prolog dan Bab 1, jadi Bab 1 dibagi menjadi 4 bagian agar tetap 5 bagian
-// seperti buku lain. Tidak ada cerita tambahan di luar dokumen.
 const List<Map<String, dynamic>> isiBacaanNaga = [
   {
     'judul': 'Prolog',

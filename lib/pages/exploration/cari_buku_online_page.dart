@@ -3,7 +3,7 @@ import '../../models/book.dart';
 import '../../services/book_service.dart';
 import '../detail/detail_buku_page.dart';
 
-// Halaman pencarian buku online menggunakan Open Library API.
+// Ini bagian hlaman pencarian buku online menggunakan Open Library API
 class CariBukuOnlinePage extends StatefulWidget {
   final String keywordAwal;
 
@@ -17,7 +17,6 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
   final TextEditingController searchController = TextEditingController();
   final BookService bookService = BookService();
 
-  // Future disimpan di state agar request tidak diulang setiap build (PPT 11 slide 17)
   Future<List<Book>>? hasilCari;
 
   @override
@@ -99,7 +98,6 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
     );
   }
 
-  // Sumber pola: PPT Pertemuan 11 (slide 17-19, FutureBuilder dan tiga kondisi UI)
   Widget tampilanHasil() {
     if (hasilCari == null) {
       return pesan(
@@ -111,12 +109,10 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
     return FutureBuilder<List<Book>>(
       future: hasilCari,
       builder: (context, snapshot) {
-        //Kondisi Loading
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        //Kondisi Error
         if (snapshot.hasError) {
           return Center(
             child: Padding(
@@ -142,13 +138,11 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
           );
         }
 
-        //Kondisi Data Kosong
         final List<Book> daftarBuku = snapshot.data ?? [];
         if (daftarBuku.isEmpty) {
           return pesan(Icons.search_off, 'Buku tidak ditemukan');
         }
 
-        //Kondisi Berhasil
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           itemCount: daftarBuku.length,
@@ -202,7 +196,6 @@ class _CariBukuOnlinePageState extends State<CariBukuOnlinePage> {
   }
 }
 
-// Cover buku dari internet atau assets, memakai ikon buku jika cover tidak ada atau gagal dimuat
 Widget coverBuku(String url, double lebar, double tinggi) {
   final Widget gambarKosong = Container(
     width: lebar,
@@ -215,7 +208,6 @@ Widget coverBuku(String url, double lebar, double tinggi) {
     return gambarKosong;
   }
 
-  // Buku lokal memakai gambar dari folder assets
   if (url.startsWith('images/')) {
     return Image.asset(url, width: lebar, height: tinggi, fit: BoxFit.cover);
   }

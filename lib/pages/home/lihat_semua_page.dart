@@ -4,8 +4,6 @@ import '../../utils/ukuran_buku.dart';
 import '../detail/detail_buku_page.dart';
 import '../exploration/cari_buku_online_page.dart';
 
-// Halaman "Lihat Semua" untuk satu section buku di Home.
-// Memakai Future yang sama dengan Home, jadi tidak mengirim request baru.
 class LihatSemuaPage extends StatelessWidget {
   final String judul;
   final Future<List<Book>>? bukuApi;
@@ -44,7 +42,6 @@ class LihatSemuaPage extends StatelessWidget {
                 }
 
                 final List<Book> hasil = snapshot.data ?? [];
-                //API gagal atau kosong: tampilkan data lokal dengan keterangan
                 if (snapshot.hasError || hasil.isEmpty) {
                   return Column(
                     children: [
@@ -69,12 +66,10 @@ class LihatSemuaPage extends StatelessWidget {
   Widget gridBuku(List<Map<String, String>> daftarBuku) {
     return GridView.builder(
       padding: const EdgeInsets.all(16),
-      //Lebar satu kolom maksimal sama dengan batas cover di halaman lain
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: lebarMaksCover,
         mainAxisSpacing: 16,
         crossAxisSpacing: 12,
-        //Lebih tinggi dari rasio cover agar ada ruang untuk judul dan penulis
         childAspectRatio: 0.5,
       ),
       itemCount: daftarBuku.length,

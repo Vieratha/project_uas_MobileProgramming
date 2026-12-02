@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
-// Foto profil bulat yang dipakai di halaman Profil dan Informasi Akun,
-// agar kedua halaman selalu menampilkan foto (atau gambar default) yang sama.
+// Foto profil bulat untuk halaman Profil dan Informasi Akun
 Widget fotoProfilBulat(String fotoBase64, double ukuran) {
   return Container(
     width: ukuran,
@@ -12,7 +11,7 @@ Widget fotoProfilBulat(String fotoBase64, double ukuran) {
       color: Colors.grey,
     ),
     child: ClipOval(
-      // Foto tersimpan sebagai teks base64, jika kosong dipakai gambar default
+      // Foto disimpan dalam bentuk teks, jika kosong dipakai gambar default
       child: fotoBase64.isNotEmpty
           ? Image.memory(
               base64Decode(fotoBase64),
