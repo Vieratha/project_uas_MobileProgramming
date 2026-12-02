@@ -31,6 +31,15 @@ final List<Map<String, String>> semuaBukuLokal = [
     'gambar': 'images/assets/connectgroup.png',
   },
   {
+    // Buku ini tidak ada di Open Library, jadi semua datanya diambil dari sini.
+    // Cover dan penulis dari kartu Lanjutkan Membaca (UTS), genre dari cerita naga di halaman baca UTS.
+    'id': 'whether-you-call-me-a-dragon',
+    'judul': "Whether You Call Me a Dragon or Not, I'm Going to Sleep",
+    'penulis': 'Aseutareuteseu',
+    'kategori': 'Fantasi',
+    'gambar': 'images/assets/WhetherYouCallMeADragon.png',
+  },
+  {
     // Genre dari section Home tempat buku ini ditampilkan (Sastra & Fiksi)
     'id': 'twelve-months',
     'judul': 'Twelve Months',

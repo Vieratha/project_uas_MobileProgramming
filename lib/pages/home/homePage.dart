@@ -56,7 +56,7 @@ class _HomePageState extends State<HomePage> {
     'rumah-lebah',
     'atomic-habits',
     'connect-group',
-    'twelve-months',
+    'whether-you-call-me-a-dragon',
   ]);
 
   final List<Map<String, String>> rekomendasi = ambilBuku([

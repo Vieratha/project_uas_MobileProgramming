@@ -35,4 +35,10 @@ void main() {
     expect(hasil[0]['judul'], 'Bumi');
     expect(hasil[1]['judul'], 'Injustice 2');
   });
+
+  test('Buku khusus yang tidak ada di Open Library tersedia di data lokal', () {
+    final Map<String, String> buku = ambilBuku(['whether-you-call-me-a-dragon']).first;
+    expect(buku['judul'], "Whether You Call Me a Dragon or Not, I'm Going to Sleep");
+    expect(buku['kategori'], 'Fantasi');
+  });
 }
