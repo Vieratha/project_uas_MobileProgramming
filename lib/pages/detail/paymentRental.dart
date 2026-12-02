@@ -21,7 +21,8 @@ class _PembayaranRentalPageState
     extends State<PembayaranRentalPage> {
 
   String durasiRental = '7 Hari';
-  String aksesBuku = 'online';
+  // Buku rental hanya bisa dibaca online
+  static const String aksesRental = 'Baca Online';
 
   String? metodePembayaran;
 
@@ -573,46 +574,33 @@ class _PembayaranRentalPageState
 
                   const SizedBox(height: 5),
 
-                  //Ini bagian Pilihan Akses Buku
-                  Row(
-                    children: [
-
-                      Radio<String>(
-                        value: 'online',
-                        groupValue: aksesBuku,
-                        onChanged: (value) {
-                          setState(() {
-                            aksesBuku = value!;
-                          });
-                        },
-                      ),
-
-                      const Text(
-                        'Baca Online',
-                        style: TextStyle(
-                          fontSize: 13,
+                  //Ini bagian Akses Buku (rental hanya Baca Online)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          size: 20,
+                          color: Color(0xff3164ff),
                         ),
-                      ),
-
-                      const SizedBox(width: 20),
-
-                      Radio<String>(
-                        value: 'offline',
-                        groupValue: aksesBuku,
-                        onChanged: (value) {
-                          setState(() {
-                            aksesBuku = value!;
-                          });
-                        },
-                      ),
-
-                      const Text(
-                        'Baca Offline',
-                        style: TextStyle(
-                          fontSize: 13,
+                        SizedBox(width: 8),
+                        Text(
+                          aksesRental,
+                          style: TextStyle(
+                            fontSize: 13,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+
+                  const Text(
+                    'Buku rental hanya dapat dibaca online di aplikasi.',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.grey,
+                    ),
                   ),
 
                   const SizedBox(height: 10),
@@ -710,6 +698,33 @@ class _PembayaranRentalPageState
                             Text(
                               durasiRental,
                               style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight:
+                                FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        //Ini bagian Akses
+                        const Row(
+                          mainAxisAlignment:
+                          MainAxisAlignment
+                              .spaceBetween,
+                          children: [
+                            Text(
+                              'Akses',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color:
+                                Colors.grey,
+                              ),
+                            ),
+                            Text(
+                              aksesRental,
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight:
                                 FontWeight.bold,
@@ -961,6 +976,8 @@ class _PembayaranRentalPageState
 
   //Ini bagian Proses Rental
   Future<void> prosesRental() async {
+    // Mencegah proses berjalan dua kali jika tombol ditekan berulang
+    if (sedangMenyimpan) return;
 
     //Ini bagian Mengecek Form, Tanggal, dan Metode Pembayaran
     final String? pesanSalah = cekForm();
@@ -992,19 +1009,25 @@ class _PembayaranRentalPageState
       return;
     }
 
-    // Transaksi baru disimpan setelah pengguna menekan Bayar
-    if (!await konfirmasiPembayaran()) return;
-
-    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
+    // Tombol Lanjut dikunci selama dialog terbuka, dibuka lagi jika Batal.
+    // Transaksi baru disimpan setelah pengguna menekan Bayar.
     setState(() {
       sedangMenyimpan = true;
     });
+    if (!await konfirmasiPembayaran()) {
+      setState(() {
+        sedangMenyimpan = false;
+      });
+      return;
+    }
+
+    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
     final Map<String, String> transaksi = await TransaksiService().rental(
       buku: widget.buku,
       durasi: durasiHari,
       tanggalMulai: tanggalRental!,
       metode: metodePembayaran!,
-      akses: aksesBuku == 'online' ? 'Baca Online' : 'Baca Offline',
+      akses: aksesRental,
       nama: namaController.text.trim(),
       email: emailController.text.trim(),
       telepon: teleponController.text.trim(),
@@ -1083,7 +1106,10 @@ class _PembayaranRentalPageState
           context,
           MaterialPageRoute(
             builder: (context) =>
-                InvoiceRentalPage(transaksi: transaksi),
+                InvoiceRentalPage(
+                  transaksi: transaksi,
+                  dariPembayaran: true,
+                ),
           ),
         );
       },

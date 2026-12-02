@@ -54,8 +54,12 @@ String kategoriHarga(String genre) {
   return 'Novel umum';
 }
 
-int hargaBeli(String genre) {
-  return daftarHargaBeli[kategoriHarga(genre)]!;
+// Harga beli = harga dasar kategori x persentase akses
+// (E-Book 70%, Buku Fisik 100%), dibulatkan ke kelipatan Rp500 terdekat
+int hargaBeli(String genre, String akses) {
+  final int hargaDasar = daftarHargaBeli[kategoriHarga(genre)]!;
+  final double persen = akses == 'E-Book' ? 0.7 : 1.0;
+  return (hargaDasar * persen / 500).round() * 500;
 }
 
 int hargaRental(String genre, int durasiHari) {
@@ -250,6 +254,16 @@ class TransaksiService {
     return ambilDaftar('riwayat_transaksi');
   }
 
+  // Riwayat satu jenis transaksi ('beli' atau 'rental'), terbaru di atas.
+  // Tanggal berformat ISO sehingga bisa diurutkan sebagai teks;
+  // data impor pembelian tanpa tanggal otomatis berada di bawah.
+  Future<List<Map<String, String>>> getRiwayat(String jenis) async {
+    final List<Map<String, String>> hasil =
+        (await getSemua()).where((transaksi) => transaksi['jenis'] == jenis).toList();
+    hasil.sort((a, b) => (b['tanggal'] ?? '').compareTo(a['tanggal'] ?? ''));
+    return hasil;
+  }
+
   Future<void> simpanTransaksi(Map<String, String> transaksi) async {
     final List<Map<String, String>> semua = await getSemua();
     semua.insert(0, transaksi);
@@ -317,7 +331,7 @@ class TransaksiService {
       'sumber': 'aplikasi',
       'status': 'Berhasil',
       'tanggal': DateTime.now().toIso8601String(),
-      'harga': '${hargaBeli(buku.subjek)}',
+      'harga': '${hargaBeli(buku.subjek, akses)}',
       'kategoriHarga': kategoriHarga(buku.subjek),
       'metode': metode,
       'akses': akses,

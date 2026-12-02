@@ -2,14 +2,18 @@
 import 'package:flutter/material.dart';
 import '../../services/transaksi_service.dart';
 import '../exploration/cari_buku_online_page.dart';
+import 'riwayatRentalPage.dart';
 
 // Invoice dibuat dari satu data transaksi rental di riwayat_transaksi
 class InvoiceRentalPage extends StatelessWidget {
   final Map<String, String> transaksi;
+  // true jika invoice dibuka langsung setelah pembayaran (bukan dari Riwayat)
+  final bool dariPembayaran;
 
   const InvoiceRentalPage({
     super.key,
     required this.transaksi,
+    this.dariPembayaran = false,
   });
 
   // Data yang tidak tercatat (misalnya data lama hasil impor) ditampilkan '-'
@@ -369,6 +373,26 @@ class InvoiceRentalPage extends StatelessWidget {
                   ],
                 ),
               ),
+
+              // Setelah pembayaran, pengguna bisa lanjut ke Riwayat.
+              // Jika dibuka dari Riwayat, cukup tombol back.
+              if (dariPembayaran) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const RiwayatRentalPage(),
+                        ),
+                      );
+                    },
+                    child: const Text('Lihat Riwayat Rental'),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -32,8 +32,11 @@ class _PembayaranPembelianPageState
 
   bool sedangMenyimpan = false;
 
-  // Harga dihitung dari kategori buku, lalu disimpan apa adanya di transaksi
-  late final int harga = hargaBeli(widget.buku.subjek);
+  // 'online' = E-Book, 'offline' = Buku Fisik (nilai radio dari UTS)
+  String get namaAkses => aksesBuku == 'online' ? 'E-Book' : 'Buku Fisik';
+
+  // Harga berubah sesuai akses yang dipilih, lalu disimpan apa adanya di transaksi
+  int get harga => hargaBeli(widget.buku.subjek, namaAkses);
 
   @override
   void initState() {
@@ -394,14 +397,14 @@ class _PembayaranPembelianPageState
                         },
                       ),
 
-                      const Text(
-                        'E-Book',
-                        style: TextStyle(
+                      Text(
+                        'E-Book (${formatRupiah(hargaBeli(widget.buku.subjek, 'E-Book'))})',
+                        style: const TextStyle(
                           fontSize: 13,
                         ),
                       ),
 
-                      const SizedBox(width: 20),
+                      const SizedBox(width: 12),
 
                       Radio<String>(
                         value: 'offline',
@@ -413,10 +416,13 @@ class _PembayaranPembelianPageState
                         },
                       ),
 
-                      const Text(
-                        'Buku Fisik',
-                        style: TextStyle(
-                          fontSize: 13,
+                      // Flexible agar teks tidak overflow di layar kecil
+                      Flexible(
+                        child: Text(
+                          'Buku Fisik (${formatRupiah(hargaBeli(widget.buku.subjek, 'Buku Fisik'))})',
+                          style: const TextStyle(
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -506,9 +512,9 @@ class _PembayaranPembelianPageState
                           MainAxisAlignment
                               .spaceBetween,
                           children: [
-                            const Text(
-                              'Harga Buku',
-                              style: TextStyle(
+                            Text(
+                              'Harga Buku ($namaAkses)',
+                              style: const TextStyle(
                                 fontSize: 12,
                                 color:
                                 Colors.grey,
@@ -641,8 +647,38 @@ class _PembayaranPembelianPageState
     return null;
   }
 
+  // Dialog konfirmasi sebelum transaksi disimpan, true jika pengguna menekan Bayar
+  Future<bool> konfirmasiPembayaran() async {
+    final bool? setuju = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Konfirmasi Pembayaran'),
+          content: Text(
+            'Beli "${widget.buku.judul}" ($namaAkses).\n'
+            'Total ${formatRupiah(harga)} dengan $metodePembayaran.\n\n'
+            'Ini pembayaran simulasi.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Bayar'),
+            ),
+          ],
+        );
+      },
+    );
+    return setuju == true;
+  }
+
   //Ini bagian Proses Pembayaran
   Future<void> prosesPembayaran() async {
+    // Mencegah proses berjalan dua kali jika tombol ditekan berulang
+    if (sedangMenyimpan) return;
 
     //Ini bagian Mengecek Form dan Metode Pembayaran
     final String? pesanSalah = cekForm();
@@ -674,14 +710,22 @@ class _PembayaranPembelianPageState
       return;
     }
 
-    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
+    // Tombol Lanjut dikunci selama dialog terbuka, dibuka lagi jika Batal
     setState(() {
       sedangMenyimpan = true;
     });
+    if (!await konfirmasiPembayaran()) {
+      setState(() {
+        sedangMenyimpan = false;
+      });
+      return;
+    }
+
+    //Ini bagian Menyimpan Transaksi ke riwayat_transaksi
     final Map<String, String> transaksi = await TransaksiService().beli(
       buku: widget.buku,
       metode: metodePembayaran!,
-      akses: aksesBuku == 'online' ? 'E-Book' : 'Buku Fisik',
+      akses: namaAkses,
       nama: namaController.text.trim(),
       email: emailController.text.trim(),
       telepon: teleponController.text.trim(),
@@ -759,7 +803,10 @@ class _PembayaranPembelianPageState
           context,
           MaterialPageRoute(
             builder: (context) =>
-                InvoicePembelianPage(transaksi: transaksi),
+                InvoicePembelianPage(
+                  transaksi: transaksi,
+                  dariPembayaran: true,
+                ),
           ),
         );
       },

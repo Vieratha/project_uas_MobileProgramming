@@ -12,17 +12,9 @@ class RiwayatRentalPage extends StatefulWidget {
 }
 
 class _RiwayatRentalPageState extends State<RiwayatRentalPage> {
-  late final Future<List<Map<String, String>>> riwayatRental = ambilRiwayat();
-
-  // Hanya transaksi rental, diurutkan dari tanggal transaksi terbaru
-  Future<List<Map<String, String>>> ambilRiwayat() async {
-    final List<Map<String, String>> semua = await TransaksiService().getSemua();
-    final List<Map<String, String>> rental =
-        semua.where((transaksi) => transaksi['jenis'] == 'rental').toList();
-    // Tanggal berformat ISO, jadi bisa dibandingkan sebagai teks
-    rental.sort((a, b) => (b['tanggal'] ?? '').compareTo(a['tanggal'] ?? ''));
-    return rental;
-  }
+  // Hanya transaksi rental dari riwayat_transaksi, terbaru di atas
+  late final Future<List<Map<String, String>>> riwayatRental =
+      TransaksiService().getRiwayat('rental');
 
   @override
   Widget build(BuildContext context) {

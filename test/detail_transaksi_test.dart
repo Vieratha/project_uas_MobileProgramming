@@ -31,7 +31,15 @@ void main() {
     expect(kategoriHarga('Spiritual'), 'Pengembangan diri');
     expect(kategoriHarga('Nonfiksi, Filsafat'), 'Akademik / referensi');
 
-    expect(hargaBeli('Fiksi'), 75000);
+    // E-Book 70% dari harga dasar, Buku Fisik 100%
+    expect(hargaBeli('Fiksi', 'E-Book'), 52500);
+    expect(hargaBeli('Fiksi', 'Buku Fisik'), 75000);
+    expect(hargaBeli('Fiksi Anak', 'E-Book'), 31500);
+    expect(hargaBeli('Fantasi', 'E-Book'), 77000);
+    expect(hargaBeli('Komik', 'E-Book'), 28000);
+    expect(hargaBeli('Spiritual', 'E-Book'), 59500);
+    expect(hargaBeli('Nonfiksi', 'E-Book'), 87500);
+    expect(hargaBeli('Nonfiksi', 'Buku Fisik'), 125000);
     expect(hargaRental('Fiksi', 14), 12000);
     expect(hargaRental('Nonfiksi', 30), 28000);
     expect(formatRupiah(75000), 'Rp75.000');

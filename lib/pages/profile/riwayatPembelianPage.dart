@@ -13,12 +13,8 @@ class RiwayatPembelianPage extends StatefulWidget {
 
 class _RiwayatPembelianPageState extends State<RiwayatPembelianPage> {
   // Hanya transaksi beli dari riwayat_transaksi, terbaru di atas
-  late final Future<List<Map<String, String>>> riwayatBeli = ambilRiwayat();
-
-  Future<List<Map<String, String>>> ambilRiwayat() async {
-    final List<Map<String, String>> semua = await TransaksiService().getSemua();
-    return semua.where((transaksi) => transaksi['jenis'] == 'beli').toList();
-  }
+  late final Future<List<Map<String, String>>> riwayatBeli =
+      TransaksiService().getRiwayat('beli');
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +224,10 @@ class _TransactionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        dataImpor ? 'Pembelian (data lama)' : 'Pembelian',
+                        // Sama seperti Riwayat Rental: jenis • detail (akses)
+                        dataImpor
+                            ? 'Pembelian • data lama'
+                            : 'Pembelian • ${transaksi['akses'] ?? '-'}',
                         style: const TextStyle(
                           fontSize: 9,
                           color: Colors.deepPurple,
