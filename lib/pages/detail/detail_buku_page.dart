@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/book.dart';
 import '../../services/book_service.dart';
-import '../../services/database_service.dart';
 import '../../services/transaksi_service.dart';
 import '../../utils/ukuran_buku.dart';
 import '../exploration/cari_buku_online_page.dart';
@@ -83,23 +82,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
       return;
     }
     bukaHalaman(PembayaranRentalPage(buku: widget.buku));
-  }
-
-  Future<void> simpanKeKoleksi(BuildContext context) async {
-    String pesan;
-    try {
-      final bool berhasil = await DatabaseService().tambahKoleksi(widget.buku);
-      pesan = berhasil
-          ? 'Buku disimpan ke koleksi'
-          : 'Buku sudah ada di koleksi';
-    } catch (e) {
-      pesan = 'Gagal menyimpan. Koleksi hanya tersedia di Android.';
-    }
-
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(pesan)),
-    );
   }
 
   Widget infoBuku(String label, String isi, {String kosong = 'Tidak tersedia'}) {
@@ -276,30 +258,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                       ),
                     );
                   },
-                ),
-
-                // Tombol Simpan ke Koleksi disembunyikan, ubah visible menjadi true untuk menampilkan
-                Visibility(
-                  visible: false,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 46,
-                      child: ElevatedButton.icon(
-                        onPressed: () => simpanKeKoleksi(context),
-                        icon: const Icon(Icons.bookmark_add_outlined),
-                        label: const Text('Simpan ke Koleksi'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xff3164ff),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
 
                 const SizedBox(height: 25),

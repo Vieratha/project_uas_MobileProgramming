@@ -439,35 +439,6 @@ class _ExplorationPageState extends State<ExplorationPage> {
             ),
           ),
 
-          //Tombol cari di Open Library disembunyikan, ubah visible menjadi true untuk menampilkan
-          Visibility(
-            visible: false,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Card(
-                color: const Color(0xffE8EEFF),
-                elevation: 0,
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.travel_explore,
-                    color: Color(0xff3164ff),
-                  ),
-                  title: Text('Cari "$keyword" di Open Library'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            CariBukuOnlinePage(keywordAwal: keyword),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-
           const SizedBox(height: 20),
           FutureBuilder<List<Book>>(
             future: hasilCariApi,
