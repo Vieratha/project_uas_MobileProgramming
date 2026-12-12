@@ -1,5 +1,7 @@
 # Libra Mobile
 
+Proyek UAS mata kuliah Mobile Programming, Program Studi Sistem Informasi, Universitas Tarumanagara. Dikembangkan oleh Indra Kurniawan (@Vieratha).
+
 Libra Mobile adalah aplikasi pustaka digital berbasis Flutter yang dibuat untuk Project UAS Mobile Programming, sebagai pengembangan dari project UTS. Pengguna dapat mencari buku, melihat detail, membeli (E-Book atau buku fisik), merental buku, dan mengelola koleksinya.
 
 ## Fitur
